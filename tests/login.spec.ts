@@ -7,7 +7,7 @@ import loginData from '../src/data/login.data.json';
 /**
  * Suite de pruebas para el flujo de Login
  */
-test.describe('Login Flow - WebFlowers Alpha', () => {
+test.describe('1.Login Flow - WebFlowers', () => {
   let loginPage: LoginPage;
   
   /**
