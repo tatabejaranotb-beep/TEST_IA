@@ -25,7 +25,8 @@ export class LoginPage extends BasePage {
     this.usernameInput = page.locator('input[name="username"], input#username, input[type="text"]').first();
     this.passwordInput = page.locator('input[name="password"], input#password, input[type="password"]').first();
     this.loginButton = page.locator('button[type="submit"], button:has-text("Login"), button:has-text("Iniciar"), input[type="submit"]').first();
-    this.errorMessage = page.locator('.error, .alert-danger, [role="alert"]');
+    // Selector para mensaje de error "Invalid Log Info. Please Try Again"
+    this.errorMessage = page.locator('text="Invalid Log Info. Please Try Again"').or(page.locator('.error, .alert-danger, [role="alert"]'));
     this.successMessage = page.locator('.success, .alert-success');
   }
   

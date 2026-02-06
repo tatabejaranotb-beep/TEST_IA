@@ -52,12 +52,19 @@ npm run test:headed
 # Ejecutar con debug (paso a paso)
 npm run test:debug
 
+# Modo lento para demos y observación
+npm run test:demo          # 800ms entre acciones
+npm run test:slow          # 500ms entre acciones
+npm run test:very-slow     # 1000ms entre acciones
+
 # Ver reporte HTML de última ejecución
 npm run report
 
 # Generar selectores con codegen
 npm run codegen https://webflowersalphambb2.azurewebsites.net
 ```
+
+📚 **Ver más opciones**: [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) | [docs/SLOW_MODE.md](docs/SLOW_MODE.md)
 
 ### Ejecutar Tests Específicos
 
@@ -82,6 +89,9 @@ QA/
 │   ├── ARCHITECTURE.md            # Arquitectura del framework
 │   ├── STANDARDS.md               # Estándares de código
 │   ├── EXECUTION_LOG.md           # Log de ejecución
+│   ├── SCREENSHOTS_GUIDE.md       # Guía de capturas de pantalla
+│   ├── SLOW_MODE.md               # Guía de modo lento
+│   ├── QUICK_REFERENCE.md         # Referencia rápida de comandos
 │   └── PROPUESTAS_MEJORA.md       # Análisis de mejoras
 ├── src/
 │   ├── pages/                     # Page Objects
@@ -92,12 +102,14 @@ QA/
 │   │   └── metrics.ts
 │   ├── routines/                  # Flujos multi-página
 │   └── data/                      # Datos de prueba (JSON)
+│       └── login.data.json        # Datos de login (válidos e inválidos)
 ├── tests/
 │   ├── setup/                     # Setup global
-│   └── login.spec.ts              # Tests de login
+│   └── login.spec.ts              # 5 tests: 1 positivo + 4 negativos
 ├── .env                           # Variables de entorno (NO commitear)
 ├── .env.example                   # Template de variables
 ├── playwright.config.ts           # Configuración de Playwright
+```
 ├── package.json
 └── tsconfig.json
 ```
@@ -114,10 +126,26 @@ Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para más detalles.
 
 ## 📚 Documentación
 
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) - Arquitectura detallada
-- [STANDARDS.md](docs/STANDARDS.md) - Estándares de código
-- [EXECUTION_LOG.md](docs/EXECUTION_LOG.md) - Log de ejecución
-- [Playwright Docs](https://playwright.dev/docs/intro)
+- [ARCHITECTURE.md](docs/ARCHITECTURE.md) - Arquitectura detallada del framework
+- [STANDARDS.md](docs/STANDARDS.md) - Estándares de código y mejores prácticas
+- [EXECUTION_LOG.md](docs/EXECUTION_LOG.md) - Log de ejecución y estado actual
+- [SCREENSHOTS_GUIDE.md](docs/SCREENSHOTS_GUIDE.md) - Guía completa de capturas de pantalla
+- [SLOW_MODE.md](docs/SLOW_MODE.md) - Cómo usar el modo lento para demos
+- [QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) - Referencia rápida de comandos
+- [Playwright Docs](https://playwright.dev/docs/intro) - Documentación oficial
+
+## 🧪 Tests Actuales
+
+### Login Flow (5 tests) ✅
+1. ✅ **Login exitoso** - Credenciales válidas, redirección a dashboard
+2. ✅ **Error credenciales inválidas** - Usuario y contraseña incorrectos
+3. ✅ **Error usuario incorrecto** - Usuario no existe (contraseña válida)
+4. ✅ **Error contraseña incorrecta** - Usuario válido con contraseña errónea
+5. ✅ **Error campos vacíos** - Sin credenciales
+
+Todos los casos de error validan el mensaje: `"Invalid Log Info. Please Try Again"`
+
+**Datos de prueba**: [src/data/login.data.json](src/data/login.data.json)
 
 ## 🎯 Ambientes
 
