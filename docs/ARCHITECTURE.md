@@ -698,6 +698,68 @@ await page.click('button[data-testid="delete"]');
 // El dialog se aceptará automáticamente por el handler arriba
 ```
 
+### C. Capturas de Pantalla en Tests
+
+**CRÍTICO**: Para que las capturas aparezcan en el reporte HTML de Playwright, SIEMPRE usar `test.info().attach()`.
+
+**Implementación en BasePage** (ya incluida en el framework):
+
+```typescript
+// src/pages/BasePage.ts
+import { Page } from '@playwright/test';
+import { test } from '@playwright/test';
+
+export class BasePage {
+  constructor(protected page: Page) {}
+  
+  /**
+   * Toma captura y la adjunta al reporte de Playwright
+   * CRÍTICO: Usar test.info().attach() para que aparezca en HTML report
+   */
+  async screenshot(name: string, fullPage: boolean = true) {
+    const timestamp = Date.now();
+    const screenshotPath = `screenshots/${name}-${timestamp}.png`;
+    
+    // Tomar captura y guardar en disco
+    const screenshot = await this.page.screenshot({ 
+      path: screenshotPath,
+      fullPage 
+    });
+    
+    // Adjuntar al reporte (aparecerá en HTML report)
+    await test.info().attach(name, {
+      body: screenshot,
+      contentType: 'image/png'
+    });
+    
+    return screenshotPath;
+  }
+}
+```
+
+**Uso en Tests:**
+
+```typescript
+await test.step('Ingresar credenciales', async () => {
+  await loginPage.login(email, password);
+  
+  // ✅ Método recomendado - usa helper de BasePage
+  await loginPage.screenshot('02-credentials-entered');
+});
+
+// ✅ También funciona - manual con adjunto
+const screenshot = await page.screenshot({ path: 'file.png' });
+await test.info().attach('Step name', {
+  body: screenshot,
+  contentType: 'image/png'
+});
+
+// ❌ INCORRECTO - solo guarda archivo, NO aparece en reporte
+await page.screenshot({ path: 'file.png' });
+```
+
+**Resultado:** Las capturas aparecerán en el reporte HTML bajo la sección "Attachments" de cada test step.
+
 ### C. Intercepción y Mock de APIs
 
 ```typescript

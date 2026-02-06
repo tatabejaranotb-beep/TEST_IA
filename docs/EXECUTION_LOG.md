@@ -6,17 +6,19 @@
 
 ## 🚦 Estado Actual del Framework
 
-**📅 Última Actualización:** *Pendiente de primera ejecución*  
-**🌍 Ambiente Activo:** `Ninguno`  
-**🧪 Prueba en Curso:** `Ninguna`  
-**⚙️ Configuración:** `Pendiente`
+**📅 Última Actualización:** *6 de febrero de 2026 - 07:15*  
+**🌍 Ambiente Activo:** `Alpha (WebFlowers)`  
+**🧪 Prueba en Curso:** `Login Flow - ✅ Completado`  
+**⚙️ Configuración:** `✅ Completa`
 
 ### Estado del Proyecto
 
-- [ ] Configuración inicial (playwright.config.ts, .env, tsconfig.json)
-- [ ] Estructura de directorios creada
-- [ ] Credenciales de ambientes configuradas
-- [ ] Primer test ejecutado exitosamente
+- [x] Configuración inicial (playwright.config.ts, .env, tsconfig.json)
+- [x] Estructura de directorios creada
+- [x] Credenciales de ambientes configuradas
+- [x] Primer test ejecutado exitosamente (1 passed, 2 skipped)
+- [x] Screenshots funcionando y visibles en HTML report
+- [x] Documentación de screenshots actualizada
 
 ---
 
@@ -64,28 +66,48 @@
 
 | Fecha | Archivo Modificado | Acción Realizada | Resultado | Ambiente |
 |-------|-------------------|------------------|-----------|----------|
-| *Ejemplo* | `tests/login.spec.ts` | Creación de test de login | ✅ Exitoso | Alpha |
-| *Ejemplo* | `src/pages/ProductPage.ts` | Agregar método deleteProduct() | ✅ Exitoso | N/A |
-| *Ejemplo* | `src/data/producto.data.json` | Actualizar precios de productos | ✅ Exitoso | N/A |
-| -- | -- | -- | -- | -- |
+| 2026-02-06 | Estructura completa | Inicialización del framework | ✅ Exitoso | N/A |
+| 2026-02-06 | `package.json` | Creación con scripts y dependencias | ✅ Exitoso | N/A |
+| 2026-02-06 | `.env` | Configuración de credenciales Alpha | ✅ Exitoso | Alpha |
+| 2026-02-06 | `playwright.config.ts` | Configuración multi-ambiente | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/BasePage.ts` | Clase base para Page Objects | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/LoginPage.ts` | Page Object para Login | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/helpers/auth.ts` | Helper de autenticación | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/helpers/metrics.ts` | Helper de métricas | ✅ Exitoso | N/A |
+| 2026-02-06 | `tests/login.spec.ts` | Test de login | ✅ Exitoso | Alpha |
+| 2026-02-06 | `README.md` | Documentación principal | ✅ Exitoso | N/A |
+| 2026-02-06 | Test ejecución | Primer test ejecutado con Playwright | ✅ 1 passed (7.7s) | Alpha |
+| 2026-02-06 | Screenshots verificados | Capturas visibles en HTML report | ✅ Exitoso | Alpha |
+| 2026-02-06 | `docs/ARCHITECTURE.md` | Sección "Capturas de Pantalla" agregada | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/STANDARDS.md` | Sección screenshots con test.info().attach() | ✅ Exitoso | N/A |
+| 2026-02-06 | `.github/copilot-instructions.md` | Regla #7 sobre screenshots agregada | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/SCREENSHOTS_GUIDE.md` | Guía completa de screenshots creada | ✅ Exitoso | N/A |
 
----
+Creación completa del framework QA con test de login para WebFlowers.
+URL: https://webflowersalphambb2.azurewebsites.net
+Usuario: jrendon / Contraseña: jrendonmbb (configuradas en .env)
 
-## 🔍 Contexto Actual (Memoria de Sesión)
-
-### Última Acción Realizada
-```
-Ninguna acción registrada aún.
-Esperando primer comando del usuario.
+**Actualización Screenshots**: Documentación completa actualizada para asegurar que todas las capturas usen `test.info().attach()` para visibilidad en HTML report. Se creó guía dedicada en `docs/SCREENSHOTS_GUIDE.md`.
 ```
 
 ### Tests en el Repositorio
 ```
-Pendiente: Ejecutar `file_search` para listar *.spec.ts
+1. tests/login.spec.ts - Suite de login con 3 tests (1 activo, 2 skip)
+   - ✅ Login exitoso con credenciales válidas
+   - ⏭️ Login fallido con credenciales inválidas (skip)
+   - ⏭️ Validación de campos vacíos (skip)
 ```
 
 ### Page Objects Disponibles
 ```
+1. src/pages/BasePage.ts - Clase base con métodos comunes
+2. src/pages/LoginPage.ts - Page Object para pantalla de login
+```
+
+### Datos Disponibles
+```
+Ningún archivo JSON de datos aún (las credenciales están en .env)
+Los datos transaccionales se agregarán según necesidad.
 Pendiente: Ejecutar `file_search` para listar src/pages/*.ts
 ```
 
@@ -119,13 +141,14 @@ Pendiente: Ejecutar `file_search` para listar src/data/*.json
 | *Ejemplo* | Timeout en login en ambiente Beta | Aumentar timeout a 60s | ✅ Resuelto |
 | *Ejemplo* | Selector de botón "Guardar" cambia entre ambientes | Usar getByRole con regex flexible | ⚠️ Temporal |
 | -- | -- | -- | -- |
-
----
-
-## 📊 Métricas del Framework
-
-### Cobertura de Tests (Actualizar Manualmente)
-- **Total de Tests**: 0
+3 (1 activo, 2 skip)
+- **Tests por Ambiente**:
+  - Alpha: 3 tests (Login flow)
+  - Beta: 0
+  - Prod: 0
+- **Page Objects Creados**: 2 (BasePage, LoginPage)
+- **Routines Creadas**: 0
+- **Helpers**: 2 (auth.ts, metrics.ts)
 - **Tests por Ambiente**:
   - Alpha: 0
   - Beta: 0

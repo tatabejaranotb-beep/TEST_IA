@@ -47,7 +47,7 @@ Antes de escribir código, ejecuta SIEMPRE este ciclo:
    - Crear/Actualizar Page Object en `src/pages/[Nombre]Page.ts`
    - Escribir test en `tests/[nombre].spec.ts`
    - Incluir monitoreo de métricas de red
-   - Agregar capturas de pantalla en pasos críticos
+   - Agregar capturas de pantalla en pasos críticos usando `test.info().attach()`
 
 5. **Validar**:
    - Ejecutar localmente: `npx playwright test --project=alpha`
@@ -156,6 +156,28 @@ test('crear producto', async ({ page }) => {
 - NO compartir estado entre tests
 - Considerar usar `storageState` para reutilizar autenticación
 
+### 7. Capturas de Pantalla (Screenshots)
+
+**CRÍTICO**: SIEMPRE usar `test.info().attach()` para que aparezcan en el reporte HTML:
+
+✅ **CORRECTO**:
+```typescript
+// Usar método helper de BasePage (recomendado)
+await loginPage.screenshot('step-name');
+
+// O manualmente con adjunto
+const screenshot = await page.screenshot({ path: 'file.png' });
+await test.info().attach('Step name', {
+  body: screenshot,
+  contentType: 'image/png'
+});
+```
+
+❌ **PROHIBIDO** - No aparece en reporte:
+```typescript
+await page.screenshot({ path: 'file.png' });  // MAL - solo guarda archivo
+```
+
 ---
 
 ## 🛠️ Estructura de Código Esperada
@@ -218,17 +240,22 @@ test.describe('Login Flow', () => {
     
     await test.step('Enter credentials', async () => {
       await loginPage.login(creds.email, creds.password);
-      await page.screenshot({ path: 'screenshots/login-submitted.png' });
+      // ✅ Usar método helper que adjunta al reporte
+      await loginPage.screenshot('02-credentials-entered');
     });
     
     await test.step('Verify dashboard', async () => {
       await expect(page).toHaveURL(/dashboard/);
-      await page.screenshot({ path: 'screenshots/dashboard-loaded.png' });
+      // ✅ Captura aparecerá en HTML report
+      await loginPage.screenshot('03-dashboard-loaded');
     });
     
     metrics.printSummary();
   });
 });
+
+// NOTA: loginPage.screenshot() internamente usa test.info().attach()
+// para que las capturas aparezcan en el reporte HTML de Playwright
 ```
 
 ---

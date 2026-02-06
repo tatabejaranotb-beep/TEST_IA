@@ -239,6 +239,56 @@ test.afterEach(async ({ page }, testInfo) => {
 });
 ```
 
+### Capturas de Pantalla en Pasos del Test (Best Practice)
+
+**IMPORTANTE**: Para que las capturas aparezcan en el reporte HTML de Playwright, SIEMPRE usar `test.info().attach()`:
+
+```typescript
+// ✅ CORRECTO - Aparece en reporte HTML
+await test.step('Ingresar credenciales', async () => {
+  await loginPage.login(email, password);
+  
+  const screenshot = await page.screenshot({ 
+    path: `screenshots/credentials-entered-${Date.now()}.png`,
+    fullPage: true 
+  });
+  
+  await test.info().attach('Credenciales ingresadas', {
+    body: screenshot,
+    contentType: 'image/png'
+  });
+});
+
+// ✅ MEJOR - Método helper en BasePage
+// src/pages/BasePage.ts
+async screenshot(name: string, fullPage: boolean = true) {
+  const timestamp = Date.now();
+  const screenshotPath = `screenshots/${name}-${timestamp}.png`;
+  
+  const screenshot = await this.page.screenshot({ 
+    path: screenshotPath,
+    fullPage 
+  });
+  
+  // Adjuntar al reporte (CRÍTICO para visibilidad en HTML report)
+  await test.info().attach(name, {
+    body: screenshot,
+    contentType: 'image/png'
+  });
+  
+  return screenshotPath;
+}
+
+// Uso en test
+await loginPage.screenshot('02-credentials-entered');
+```
+
+❌ **INCORRECTO** - Solo guarda archivo, NO aparece en reporte:
+```typescript
+// MAL - No se adjunta al reporte
+await page.screenshot({ path: 'screenshot.png' });
+```
+
 ---
 
 ## 5. Organización de Código
