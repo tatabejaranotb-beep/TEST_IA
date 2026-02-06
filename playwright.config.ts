@@ -54,6 +54,9 @@ export default defineConfig({
     
     /* Timeout para navegación */
     navigationTimeout: 30000,
+    
+    /* Viewport consistente */
+    viewport: { width: 1280, height: 720 },
   },
 
   /* Configuración por ambiente (proyectos) */
@@ -63,6 +66,11 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.ALPHA_URL,
+        // SlowMo: delay entre acciones (ms) - útil para demos y debugging
+        // Usar: SLOW_MO=500 npx playwright test --project=alpha --headed
+        launchOptions: {
+          slowMo: parseInt(process.env.SLOW_MO || '0'),
+        },
         // Storage state para reutilizar autenticación
         // storageState: 'auth/alpha-auth.json'
       }
@@ -73,6 +81,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.BETA_URL,
+        launchOptions: {
+          slowMo: parseInt(process.env.SLOW_MO || '0'),
+        },
         // storageState: 'auth/beta-auth.json'
       }
     },
@@ -82,6 +93,9 @@ export default defineConfig({
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.PROD_URL,
+        launchOptions: {
+          slowMo: parseInt(process.env.SLOW_MO || '0'),
+        },
         // storageState: 'auth/prod-auth.json'
       }
     }

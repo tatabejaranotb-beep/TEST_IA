@@ -1,0 +1,190 @@
+# ⚡ Quick Reference - Comandos de Ejecución
+
+> Guía rápida de comandos más usados
+
+---
+
+## 🚀 Ejecución Básica
+
+```bash
+# Test normal (headless, rápido)
+npm run test:alpha
+
+# Test con interfaz visible (para observar)
+npm run test:headed
+
+# Test interactivo (con controles UI)
+npm run test:ui
+```
+
+---
+
+## 🐢 Modo Lento (Slow Mode)
+
+```bash
+# Modo demo (perfecto para mostrar)
+npm run test:demo
+
+# Modo lento (500ms entre acciones)
+npm run test:slow
+
+# Modo muy lento (1000ms entre acciones)
+npm run test:very-slow
+
+# Personalizado
+SLOW_MO=600 npx playwright test --project=alpha --headed
+```
+
+📚 **Ver guía completa**: [docs/SLOW_MODE.md](SLOW_MODE.md)
+
+---
+
+## 🎯 Tests Específicos
+
+```bash
+# Solo login
+npx playwright test login.spec.ts --project=alpha
+
+# Solo un test dentro del archivo
+npx playwright test login.spec.ts:10 --project=alpha
+
+# Con interfaz visible
+npx playwright test login.spec.ts --project=alpha --headed
+
+# En modo lento
+SLOW_MO=800 npx playwright test login.spec.ts --project=alpha --headed
+```
+
+---
+
+## 🌍 Por Ambiente
+
+```bash
+# Alpha (desarrollo)
+npm run test:alpha
+
+# Beta (staging)
+npm run test:beta
+
+# Prod (producción)
+npm run test:prod
+```
+
+---
+
+## 🔍 Debug
+
+```bash
+# Modo debug (pausa en cada paso)
+npm run test:debug
+
+# Debug de test específico
+npx playwright test login.spec.ts --debug
+
+# Con slow mode
+SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
+```
+
+---
+
+## 📊 Reportes
+
+```bash
+# Ver último reporte HTML
+npm run report
+
+# Generar nuevo reporte después de tests
+npx playwright test --reporter=html && npm run report
+```
+
+---
+
+## 🧰 Utilidades
+
+```bash
+# Generar selectores (codegen)
+npm run codegen
+
+# Verificar sintaxis (lint)
+npm run lint
+
+# Verificar tipos TypeScript
+npm run type-check
+
+# Instalar navegadores
+npm run install:browsers
+```
+
+---
+
+## 💡 Combinaciones Útiles
+
+### Demo para Cliente
+```bash
+npm run test:demo
+# Tests lentos (800ms) con interfaz visible
+```
+
+### Debug de Fallo
+```bash
+SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
+# Modo debug + lento para analizar problema
+```
+
+### Test con Video
+```bash
+SLOW_MO=800 npx playwright test --project=alpha --headed --video=on
+# Graba video con pausas visibles
+```
+
+### Test Repetido
+```bash
+npx playwright test login.spec.ts --project=alpha --repeat-each=3
+# Ejecuta 3 veces para detectar fallos intermitentes
+```
+
+---
+
+## 📝 Variables de Entorno Útiles
+
+```bash
+# Control de velocidad
+SLOW_MO=500 npx playwright test --headed
+
+# Ambiente específico (se lee automáticamente del .env)
+PROJECT_NAME=alpha npx playwright test
+
+# Headless explícito
+HEADLESS=true npx playwright test --project=alpha
+
+# Timeout personalizado
+PWTEST_TIMEOUT=60000 npx playwright test
+```
+
+---
+
+## 🎬 Ejemplos Reales
+
+### Ejecutar Login en Modo Demo
+```bash
+SLOW_MO=800 npx playwright test login.spec.ts --project=alpha --headed
+```
+
+### Ver Todos los Tests en Alpha
+```bash
+npm run test:alpha
+```
+
+### Debug Interactivo
+```bash
+npm run test:ui
+```
+
+### Test Específico + Reporte
+```bash
+npx playwright test login.spec.ts --project=alpha && npm run report
+```
+
+---
+
+**Más información**: [docs/SLOW_MODE.md](SLOW_MODE.md) | [README.md](../README.md)
