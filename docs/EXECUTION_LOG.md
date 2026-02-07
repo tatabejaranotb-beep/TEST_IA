@@ -16,7 +16,7 @@
 - [x] Configuración inicial (playwright.config.ts, .env, tsconfig.json)
 - [x] Estructura de directorios creada
 - [x] Credenciales de ambientes configuradas
-- [x] Primer test ejecutado exitosamente (1 passed, 2 skipped)
+- [x] Tests de login ejecutados exitosamente (5 passed: positivo + 4 negativos)
 - [x] Screenshots funcionando y visibles en HTML report
 - [x] Documentación de screenshots actualizada
 - [x] Test de New PO (Purchase Order) implementado
@@ -98,12 +98,29 @@
 | 2026-02-06 | `tests/new-po.spec.ts` | Test E2E de creación de PO con productos | ✅ Exitoso | Alpha |
 | 2026-02-06 | `.github/copilot-instructions.md` | Regla #7 sobre screenshots agregada | ✅ Exitoso | N/A |
 | 2026-02-06 | `docs/SCREENSHOTS_GUIDE.md` | Guía completa de screenshots creada | ✅ Exitoso | N/A |
+| 2026-02-06 | Modo lento configurado | SlowMo en playwright.config.ts | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/SLOW_MODE.md` | Documentación de modo lento | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/QUICK_REFERENCE.md` | Referencia rápida de comandos | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/data/login.data.json` | Datos de prueba para login (casos positivos y negativos) | ✅ Exitoso | N/A |
+| 2026-02-06 | `tests/login.spec.ts` | Tests negativos agregados (4 tests de error) | ✅ 5 passed | Alpha |
+| 2026-02-06 | `src/pages/LoginPage.ts` | Selector de error mejorado | ✅ Exitoso | N/A |
 
 Creación completa del framework QA con test de login para WebFlowers.
 URL: https://webflowersalphambb2.azurewebsites.net
 Usuario: jrendon / Contraseña: jrendonmbb (configuradas en .env)
 
 **Actualización Screenshots**: Documentación completa actualizada para asegurar que todas las capturas usen `test.info().attach()` para visibilidad en HTML report. Se creó guía dedicada en `docs/SCREENSHOTS_GUIDE.md`.
+
+**Modo Lento (Slow Mode)**: Configuración de `slowMo` agregada en los 3 ambientes. Scripts npm predefinidos: `test:demo`, `test:slow`, `test:very-slow`.
+
+**Tests de Login Completos**: Se agregaron 4 tests de casos negativos:
+1. ✅ Login exitoso con credenciales válidas
+2. ✅ Error con credenciales inválidas (usuario y contraseña incorrectos)
+3. ✅ Error con usuario incorrecto (contraseña válida)
+4. ✅ Error con contraseña incorrecta (usuario válido)
+5. ✅ Error con campos vacíos
+
+Todos los tests validan el mensaje: "Invalid Log Info. Please Try Again"
 ```
 
 ### Tests en el Repositorio

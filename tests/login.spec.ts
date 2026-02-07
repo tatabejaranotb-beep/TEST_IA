@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { LoginPage } from '../src/pages/LoginPage';
 import { getCredentials } from '../src/helpers/auth';
 import { setupPerformanceMonitoring } from '../src/helpers/metrics';
+import loginData from '../src/data/login.data.json';
 
 /**
  * Suite de pruebas para el flujo de Login
@@ -80,37 +81,99 @@ test.describe('Login Flow - WebFlowers Alpha', () => {
   });
   
   /**
-   * Test 2: Login fallido con credenciales inválidas
+   * Test 2: Login fallido con credenciales inválidas (usuario y contraseña incorrectos)
    */
-  test.skip('should show error with invalid credentials', async ({ page }) => {
+  test('should show error with invalid credentials', async ({ page }) => {
     const metrics = setupPerformanceMonitoring(page);
     
     await test.step('Intentar login con credenciales inválidas', async () => {
-      await loginPage.login('usuario_invalido', 'password_invalida');
-      await loginPage.screenshot('error-invalid-credentials');
+      await loginPage.login(
+        loginData.invalidCredentials.username,
+        loginData.invalidCredentials.password
+      );
+      await loginPage.screenshot('04-invalid-credentials');
+      console.log(`✅ Intento de login con credenciales inválidas`);
     });
     
     await test.step('Verificar mensaje de error', async () => {
-      await loginPage.expectLoginError();
-      console.log(`✅ Mensaje de error mostrado correctamente`);
+      await loginPage.expectLoginError(loginData.invalidCredentials.expectedError);
+      await loginPage.screenshot('05-error-message-shown');
+      console.log(`✅ Mensaje de error mostrado: "${loginData.invalidCredentials.expectedError}"`);
+    });
+    
+    await test.step('Verificar que permanece en login', async () => {
+      await loginPage.expectToBeOnLoginPage();
+      console.log(`✅ Usuario permanece en página de login`);
     });
     
     metrics.printSummary();
   });
   
   /**
-   * Test 3: Validación de campos vacíos
+   * Test 3: Login fallido con usuario incorrecto
    */
-  test.skip('should validate empty fields', async ({ page }) => {
-    await test.step('Intentar login sin credenciales', async () => {
-      await loginPage.loginButton.click();
-      await loginPage.screenshot('error-empty-fields');
+  test('should show error with invalid username', async ({ page }) => {
+    const metrics = setupPerformanceMonitoring(page);
+    
+    await test.step('Intentar login con usuario incorrecto', async () => {
+      await loginPage.login(
+        loginData.invalidUsername.username,
+        loginData.invalidUsername.password
+      );
+      await loginPage.screenshot('06-invalid-username');
+      console.log(`✅ Intento de login con usuario incorrecto`);
     });
     
-    await test.step('Verificar que no se permite login', async () => {
-      // Verificar que seguimos en la página de login
-      await loginPage.expectToBeOnLoginPage();
-      console.log(`✅ Validación de campos vacíos funciona correctamente`);
+    await test.step('Verificar mensaje de error', async () => {
+      await loginPage.expectLoginError(loginData.invalidUsername.expectedError);
+      await loginPage.screenshot('07-error-invalid-username');
+      console.log(`✅ Mensaje de error mostrado: "${loginData.invalidUsername.expectedError}"`);
+    });
+    
+    metrics.printSummary();
+  });
+  
+  /**
+   * Test 4: Login fallido con contraseña incorrecta
+   */
+  test('should show error with invalid password', async ({ page }) => {
+    const metrics = setupPerformanceMonitoring(page);
+    
+    await test.step('Intentar login con contraseña incorrecta', async () => {
+      await loginPage.login(
+        loginData.invalidPassword.username,
+        loginData.invalidPassword.password
+      );
+      await loginPage.screenshot('08-invalid-password');
+      console.log(`✅ Intento de login con contraseña incorrecta`);
+    });
+    
+    await test.step('Verificar mensaje de error', async () => {
+      await loginPage.expectLoginError(loginData.invalidPassword.expectedError);
+      await loginPage.screenshot('09-error-invalid-password');
+      console.log(`✅ Mensaje de error mostrado: "${loginData.invalidPassword.expectedError}"`);
+    });
+    
+    metrics.printSummary();
+  });
+  
+  /**
+   * Test 5: Validación de campos vacíos
+   */
+  test('should show error with empty fields', async ({ page }) => {
+    await test.step('Intentar login sin credenciales', async () => {
+      await loginPage.login(
+        loginData.emptyFields.username,
+        loginData.emptyFields.password
+      );
+      await loginPage.screenshot('10-empty-fields');
+      console.log(`✅ Intento de login con campos vacíos`);
+    });
+    
+    await test.step('Verificar mensaje de error', async () => {
+      await loginPage.expectLoginError(loginData.emptyFields.expectedError);
+      await loginPage.screenshot('11-error-empty-fields');
+      console.log(`✅ Mensaje de error mostrado: "${loginData.emptyFields.expectedError}"`);
     });
   });
 });
