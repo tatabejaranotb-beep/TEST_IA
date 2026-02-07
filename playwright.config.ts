@@ -11,68 +11,84 @@ dotenv.config();
 export default defineConfig({
   testDir: './tests',
   
-  /* Timeout por test */
-  timeout: 30000,
+  /* Timeout por test - OPTIMIZADO PARA WEBFLOWERS ERP (múltiples iframes + loaders) */
+  timeout: 180000, // 3 minutos por test (navegación de iframes es lenta)
   
-  /* Timeout para aserciones (expect) */
+  /* Timeout para aserciones (expect) - aumentado por loaders frecuentes */
   expect: {
-    timeout: 10000
+    timeout: 15000 // 15 segundos para esperar elementos
   },
   
-  /* Ejecutar tests en paralelo */
-  fullyParallel: true,
+  /* Ejecutar tests en serie para Webflowers (evita conflictos de sesión) */
+  fullyParallel: false,
   
   /* No permitir .only en CI */
   forbidOnly: !!process.env.CI,
   
-  /* Reintentos solo en CI */
-  retries: process.env.CI ? 2 : 0,
+  /* Reintentos: DESACTIVADOS temporalmente para debugging rápido */
+  retries: 0, // Cambiar a 1 o 2 cuando test esté estable
   
-  /* Workers: auto en local, 2 en CI */
-  workers: process.env.CI ? 2 : undefined,
+  /* Workers: 1 para evitar conflictos de sesión en Webflowers */
+  workers: 1,
   
-  /* Reporters */
+  /* Reporters - HTML con capturas detalladas Y TAMAÑO GRANDE */
   reporter: [
-    ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['html', { 
+      outputFolder: 'playwright-report', 
+      open: 'never',
+      attachmentsBaseURL: undefined // Asegurar que las imágenes se muestren en tamaño completo
+    }],
     ['json', { outputFile: 'test-results/results.json' }],
-    ['list']
+    ['list'],
+    ['line']
   ],
   
-  /* Configuración compartida */
+  /* Configuración compartida - OPTIMIZADA PARA WEBFLOWERS ERP */
   use: {
-    /* Traces solo en primer retry */
+    /* Traces: on-first-retry para debugging (iframes complejos) */
     trace: 'on-first-retry',
     
-    /* Screenshots: off porque las tomamos manualmente con attach */
-    screenshot: 'off',
+    /* Screenshots: always para evidencia completa */
+    screenshot: 'on',
     
-    /* Videos solo si falla */
-    video: 'retain-on-failure',
+    /* Videos: on-first-retry para análisis de fallos */
+    video: 'on-first-retry',
     
-    /* Timeout para acciones individuales */
-    actionTimeout: 10000,
+    /* Timeout para acciones - aumentado por loaders frecuentes */
+    actionTimeout: 20000, // 20 segundos por acción
     
-    /* Timeout para navegación */
-    navigationTimeout: 30000,
+    /* Timeout para navegación - aumentado por carga de iframes anidados */
+    navigationTimeout: 60000, // 60 segundos para cargar página con iframes
     
-    /* Viewport consistente */
-    viewport: { width: 1280, height: 720 },
+    /* Viewport GRANDE para screenshots detallados (Full HD) */
+    viewport: { width: 1920, height: 1080 },
+    
+    /* Ignorar errores HTTPS (común en ambientes de staging) */
+    ignoreHTTPSErrors: true,
+    
+    /* User Agent = Chrome Desktop */
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
   },
 
-  /* Configuración por ambiente (proyectos) */
+  /* Configuración por ambiente (proyectos) - WEBFLOWERS ERP OPTIMIZADO */
   projects: [
     {
       name: 'alpha',
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.ALPHA_URL,
-        // SlowMo: delay entre acciones (ms) - útil para demos y debugging
-        // Usar: SLOW_MO=500 npx playwright test --project=alpha --headed
         launchOptions: {
           slowMo: parseInt(process.env.SLOW_MO || '0'),
+          // Args de Chrome optimizados para iframes y ERP
+          args: [
+            '--disable-blink-features=AutomationControlled', // Evitar detección
+            '--disable-dev-shm-usage', // Mejor manejo de memoria
+            '--no-sandbox', // Necesario para algunos ambientes corporativos
+            '--disable-setuid-sandbox',
+            '--disable-web-security', // Necesario para iframes cross-origin
+            '--disable-features=IsolateOrigins,site-per-process', // Mejor compatibilidad con iframes
+          ],
         },
-        // Storage state para reutilizar autenticación
-        // storageState: 'auth/alpha-auth.json'
       }
     },
 
@@ -83,8 +99,15 @@ export default defineConfig({
         baseURL: process.env.BETA_URL,
         launchOptions: {
           slowMo: parseInt(process.env.SLOW_MO || '0'),
+          args: [
+            '--disable-blink-features=AutomationControlled',
+            '--disable-dev-shm-usage',
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-web-security',
+            '--disable-features=IsolateOrigins,site-per-process',
+          ],
         },
-        // storageState: 'auth/beta-auth.json'
       }
     },
 
@@ -95,8 +118,15 @@ export default defineConfig({
         baseURL: process.env.PROD_URL,
         launchOptions: {
           slowMo: parseInt(process.env.SLOW_MO || '0'),
+          args: [
+            '--disable-blink-features=AutomationControlled',
+            '--disable-dev-shm-usage',
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-web-security',
+            '--disable-features=IsolateOrigins,site-per-process',
+          ],
         },
-        // storageState: 'auth/prod-auth.json'
       }
     }
 
