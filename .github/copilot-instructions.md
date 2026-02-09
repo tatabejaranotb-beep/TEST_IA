@@ -30,33 +30,88 @@ Antes de escribir código, ejecuta SIEMPRE este ciclo:
 - **Código** → `src/pages/`, `tests/`: Lógica de automatización (SÍ commitear)
 
 ### 3. Flujo de Trabajo Completo
-1. **Consultar Documentación**:
-   - Leer `docs/ARCHITECTURE.md` para entender estructura
-   - Leer `docs/STANDARDS.md` para reglas de selectores y aserciones
-   - Leer `docs/EXECUTION_LOG.md` para ver estado actual
 
-2. **Planificar**:
-   - Actualizar `docs/EXECUTION_LOG.md` con la tarea en curso
-   - Marcar checklist de pasos a seguir
+#### 🔍 PASO 1: Consultar Documentación
+- Leer `docs/ARCHITECTURE.md` para entender estructura del framework
+- Leer `docs/STANDARDS.md` para reglas de selectores y aserciones
+- Leer `docs/EXECUTION_LOG.md` para ver estado global y tabla de implementaciones
 
-3. **Datos**:
-   - Crear/Actualizar JSON en `src/data/[nombre].data.json`
-   - Validar que NO contenga URLs ni credenciales
+#### 📝 PASO 2: Crear Documento de Tracking
+```bash
+# Identificar siguiente número secuencial (consultar docs/EXECUTION_LOG.md tabla)
+# Copiar template
+cp output/TEMPLATE.md output/NNN-nombre-feature.md
 
-4. **Implementar**:
-   - Crear/Actualizar Page Object en `src/pages/[Nombre]Page.ts`
-   - Escribir test en `tests/[nombre].spec.ts`
-   - Incluir monitoreo de métricas de red
-   - Agregar capturas de pantalla en pasos críticos usando `test.info().attach()`
+# Editar documento con:
+# - Número de tracking (NNN)
+# - Metadatos (tipo, estado, fechas, ambientes)
+# - Descripción del objetivo
+# - Criterios de aceptación medibles
+# - Plan de implementación con checkboxes
+```
 
-5. **Validar**:
-   - Ejecutar localmente: `npx playwright test --project=alpha`
-   - Verificar métricas de performance
-   - Revisar reporte HTML
-   - Lint y type-check: `npm run lint && tsc --noEmit`
+**CRÍTICO**: Actualizar `docs/EXECUTION_LOG.md` agregando fila en "Tabla de Implementaciones" con:
+- Número secuencial
+- Nombre de feature
+- Estado inicial (⚪ Pendiente)
+- Link al documento `output/NNN-nombre.md`
+- Fecha de inicio
 
-6. **Documentar**:
-   - Actualizar `docs/EXECUTION_LOG.md` con historial de cambios
+#### 🗂️ PASO 3: Datos de Prueba
+- Crear/Actualizar JSON en `src/data/[nombre].data.json`
+- Validar que NO contenga URLs ni credenciales
+- **Marcar checkbox** en `output/NNN-nombre.md` sección "Fase 2: Datos de Prueba"
+
+#### 💻 PASO 4: Implementar
+- Crear/Actualizar Page Object en `src/pages/[Nombre]Page.ts`
+- Escribir test en `tests/[nombre].spec.ts`
+- Incluir monitoreo de métricas de red (`setupPerformanceMonitoring`)
+- Agregar capturas de pantalla en pasos críticos usando `test.info().attach()`
+- **Marcar checkboxes** en `output/NNN-nombre.md` sección "Fase 3" y "Fase 4"
+- **Actualizar LOG** en `output/NNN-nombre.md` con decisiones y timestamps
+
+#### ✅ PASO 5: Validar
+- Ejecutar localmente: `npx playwright test --project=alpha`
+- Verificar métricas de performance
+- Revisar reporte HTML (`npx playwright show-report`)
+- Lint y type-check: `npm run lint && tsc --noEmit`
+- **Marcar checkboxes** en `output/NNN-nombre.md` sección "Fase 5: Validación"
+- **Capturar métricas finales** en sección "Métricas de Performance"
+
+#### 📚 PASO 6: Documentar
+- **Completar secciones** en `output/NNN-nombre.md`:
+  - Tabla de "Artefactos Generados" con estado final
+  - Tabla de "Problemas y Soluciones"
+  - Sección "Lecciones Aprendidas"
+- **Cambiar estado** en header del documento: ⚪→🟡→🟢
+- **Actualizar tabla** en `docs/EXECUTION_LOG.md` con estado final y fecha
+- **Si hay cambios en framework** (arquitectura, helpers, config): Actualizar `docs/CHANGELOG.md`
+
+---
+
+## 🗂️ Separación de Documentación
+
+### `docs/` - Agent Core (Estable)
+Documentos que definen **cómo funciona** el framework. Cambian raramente (solo en cambios arquitectónicos):
+- `ARCHITECTURE.md` - Arquitectura técnica
+- `STANDARDS.md` - Estándares de código
+- `CHANGELOG.md` - Versionado del framework
+- `EXECUTION_LOG.md` - **Índice maestro** (apunta a implementaciones)
+- Guías: `QUICK_REFERENCE.md`, `SCREENSHOTS_GUIDE.md`, `SLOW_MODE.md`
+
+### `output/` - Implementaciones (Cambiante)
+Documentos que rastrean **qué se implementó**. Cambian frecuentemente (cada feature):
+- `TEMPLATE.md` - Template para nuevas implementaciones
+- `README.md` - Explicación del sistema de tracking numerado
+- `NNN-nombre-feature.md` - Un documento por implementación
+  - Checklist con TODO progresivo
+  - LOG cronológico de decisiones
+  - Tabla de problemas y soluciones
+  - Métricas de performance
+  - Lecciones aprendidas
+- `archive/` - Documentos históricos (análisis one-time, docs obsoletos)
+
+**Regla de Oro**: Durante implementación actualiza `output/NNN-nombre.md` continuamente. Al finalizar, solo actualiza la tabla en `docs/EXECUTION_LOG.md`.
 
 ---
 
@@ -269,7 +324,17 @@ test.describe('Login Flow', () => {
 ├── docs/
 │   ├── ARCHITECTURE.md             # Arquitectura detallada
 │   ├── STANDARDS.md                # Estándares técnicos
-│   └── EXECUTION_LOG.md            # Log de ejecución
+│   ├── CHANGELOG.md                # Versionado del framework
+│   ├── EXECUTION_LOG.md            # Índice maestro
+│   ├── QUICK_REFERENCE.md          # Comandos comunes
+│   ├── SCREENSHOTS_GUIDE.md        # Guía de capturas
+│   └── SLOW_MODE.md                # Modo lento
+├── output/                         # Implementaciones
+│   ├── README.md                   # Sistema de tracking
+│   ├── TEMPLATE.md                 # Template para features
+│   ├── 000-login-flow.md           # Feature #000
+│   ├── 001-hardgoods-integration.md # Feature #001
+│   └── archive/                    # Históricos
 ├── src/
 │   ├── pages/                      # Page Objects
 │   ├── routines/                   # Flujos multi-página
@@ -332,6 +397,7 @@ tsc --noEmit
 - **Documentación Completa**: Ver `docs/ARCHITECTURE.md`
 - **Estándares de Código**: Ver `docs/STANDARDS.md`
 - **Estado Actual**: Ver `docs/EXECUTION_LOG.md`
+- **Sistema de Tracking**: Ver `output/README.md`
 - **Playwright Docs**: https://playwright.dev/docs/best-practices
 
 ---
@@ -345,6 +411,7 @@ Cuando recibas un requerimiento:
    - "¿Ya existen Page Objects para estas pantallas?"
 
 2. **Confirma tu plan**:
+   - "Voy a crear `output/NNN-nombre-feature.md` para tracking"
    - "Voy a crear `src/data/producto.data.json` y `tests/crear-producto.spec.ts`"
 
 3. **Ejecuta el trabajo** siguiendo el protocolo de razonamiento arriba
@@ -353,6 +420,13 @@ Cuando recibas un requerimiento:
    - "✅ Test creado y validado en Alpha"
    - "📊 Performance: 3 requests, avg 450ms"
    - "📝 Actualizado EXECUTION_LOG.md"
+   - "📄 Documento de tracking: output/NNN-nombre.md"
+
+4. **Reporta resultados**:
+   - "✅ Test creado y validado en Alpha"
+   - "📊 Performance: 3 requests, avg 450ms"
+   - "📝 Actualizado EXECUTION_LOG.md"
+   - "📄 Documento de tracking: output/NNN-nombre.md"
 
 ---
 
