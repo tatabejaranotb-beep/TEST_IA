@@ -46,9 +46,22 @@ export class BasePage {
   
   /**
    * Espera a que la red esté inactiva (sin requests pendientes)
+   * @param options - Opciones de configuración
+   * @param options.timeout - Timeout en ms (default: 5000)
+   * @param options.throwOnTimeout - Si debe fallar en timeout (default: false)
    */
-  async waitForNetworkIdle() {
-    await this.page.waitForLoadState('networkidle');
+  async waitForNetworkIdle(options: { timeout?: number; throwOnTimeout?: boolean } = {}) {
+    const { timeout = 5000, throwOnTimeout = false } = options;
+    
+    try {
+      await this.page.waitForLoadState('networkidle', { timeout });
+    } catch (error) {
+      if (throwOnTimeout) {
+        throw error;
+      }
+      // Si no se requiere excepción, simplemente continuar
+      console.warn(`⚠️ Network idle timeout after ${timeout}ms - continuing anyway`);
+    }
   }
   
   /**
