@@ -1,4 +1,5 @@
 import * as dotenv from 'dotenv';
+import { getEnvVars } from './config';
 
 // Cargar variables de entorno
 dotenv.config();
@@ -14,29 +15,22 @@ export interface Credentials {
 
 /**
  * Obtiene las credenciales del ambiente especificado desde variables de entorno
+ * 
+ * Usa el helper genérico getEnvVars para obtener las variables siguiendo
+ * el patrón {ENV}_{VARIABLE} del framework.
+ * 
  * @param projectName - Nombre del proyecto/ambiente (alpha, beta, prod)
  * @returns Credenciales del ambiente
  * @throws Error si faltan variables de entorno
  */
 export function getCredentials(projectName: string): Credentials {
-  const env = projectName.toUpperCase();
+  const environment = projectName.toLowerCase() as 'alpha' | 'beta' | 'prod';
   
-  const email = process.env[`${env}_USER`];
-  const password = process.env[`${env}_PASS`];
-  const baseUrl = process.env[`${env}_URL`];
-  
-  if (!email || !password || !baseUrl) {
-    throw new Error(
-      `❌ Faltan credenciales para el ambiente: ${projectName}\n` +
-      `Verifica que existan las variables: ${env}_USER, ${env}_PASS, ${env}_URL en el archivo .env`
-    );
-  }
-  
-  return { 
-    email, 
-    password, 
-    baseUrl 
-  };
+  return getEnvVars<Credentials>(environment, {
+    email: 'USER',
+    password: 'PASS',
+    baseUrl: 'URL'
+  });
 }
 
 /**

@@ -145,4 +145,48 @@ export class ProductSearchModal extends BasePage {
     
     console.log('  ✅ Productos agregados correctamente');
   }
-}
+
+  /**
+   * Alias para closeAndAddProducts()
+   */
+  async closeAndAdd() {
+    await this.closeAndAddProducts();
+  }
+
+  /**
+   * Selecciona productos por su título exacto (case-sensitive)
+   * @param productsToSelect - Array de títulos de productos a seleccionar
+   * @returns Cantidad de productos seleccionados exitosamente
+   */
+  async selectProductsByTitles(productsToSelect: string[]): Promise<number> {
+    console.log(`  ☑️  Seleccionando ${productsToSelect.length} productos por título...`);
+    
+    // Esperar a que aparezcan los resultados
+    await this.wait(2000);
+    
+    let selectedCount = 0;
+    
+    // Seleccionar productos por su atributo title
+    for (const title of productsToSelect) {
+      console.log(`  🌹 Buscando producto: "${title}"...`);
+      
+      try {
+        // Buscar elemento con el atributo title exacto
+        const productElement = this.centerFrame.locator(`[title="${title}"]`).first();
+        
+        // Esperar y hacer clic
+        await productElement.waitFor({ state: 'visible', timeout: 10000 });
+        await productElement.click({ timeout: 5000 });
+        
+        selectedCount++;
+        console.log(`    ✓ Producto ${selectedCount} seleccionado: "${title}"`);
+        await this.wait(500);
+      } catch (e) {
+        console.log(`    ⚠️  Producto "${title}" no encontrado o no clickeable`);
+        console.log(`       Error: ${e}`);
+      }
+    }
+    
+    console.log(`  ✅ ${selectedCount} de ${productsToSelect.length} productos seleccionados`);
+    return selectedCount;
+  }}

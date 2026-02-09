@@ -1,5 +1,6 @@
 import * as sql from 'mssql';
 import * as dotenv from 'dotenv';
+import { getEnvVars } from './config';
 
 dotenv.config();
 
@@ -45,28 +46,25 @@ interface DbConfig {
 
 /**
  * Obtiene configuración de BD según el ambiente
+ * 
+ * Usa el helper genérico getEnvVars para obtener las credenciales
+ * siguiendo el patrón {ENV}_{VARIABLE} del framework.
  */
 function getDbConfig(environment: 'alpha' | 'beta' | 'prod'): DbConfig {
-  const env = environment.toUpperCase();
-  
-  const server = process.env[`${env}_SERVIDOR_BD`];
-  const database = process.env[`${env}_BD`];
-  const user = process.env[`${env}_USER_BD`];
-  const password = process.env[`${env}_PASS_BD`];
-
-  if (!server || !database || !user || !password) {
-    throw new Error(
-      `❌ Configuración de BD incompleta para ${environment}. ` +
-      `Verifica que ${env}_SERVIDOR_BD, ${env}_BD, ${env}_USER_BD y ${env}_PASS_BD ` +
-      `estén definidos en el archivo .env`
-    );
-  }
+  const dbVars = getEnvVars<{
+    server: string;
+    database: string;
+    user: string;
+    password: string;
+  }>(environment, {
+    server: 'SERVIDOR_BD',
+    database: 'BD',
+    user: 'USER_BD',
+    password: 'PASS_BD'
+  });
 
   return {
-    server,
-    database,
-    user,
-    password,
+    ...dbVars,
     options: {
       encrypt: true,
       trustServerCertificate: true,

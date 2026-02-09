@@ -24,6 +24,8 @@ export class NewPOPage extends BasePage {
   readonly saveButton: Locator;                  // id=btnSave
   readonly poNumberLabel: Locator;               // id=lblPOId
   readonly closeAndAddProductButton: Locator;    // id=apcOrder_btncloseAndAddProduct
+  readonly referenceInput: Locator;              // id=txtReference
+  readonly landedCostButton: Locator;            // id=btnLandedCost
 
   constructor(page: Page) {
     super(page);
@@ -57,6 +59,8 @@ export class NewPOPage extends BasePage {
     this.saveButton = this.centerFrame.locator('#btnSave');
     this.poNumberLabel = this.centerFrame.locator('#lblPOId');
     this.closeAndAddProductButton = this.centerFrame.locator('#apcOrder_btncloseAndAddProduct');
+    this.referenceInput = this.centerFrame.locator('#txtReference');
+    this.landedCostButton = this.centerFrame.locator('#btnLandedCost');
   }
 
   /**
@@ -379,4 +383,46 @@ export class NewPOPage extends BasePage {
     await this.wait(1500);
     await this.waitForLoadingComplete(this.centerFrame);
   }
-}
+
+  /**
+   * Llena el campo Reference (id=txtReference)
+   * @param referenceText - Texto para el campo Reference
+   */
+  async fillReference(referenceText: string) {
+    console.log(`📝 Llenando Reference: "${referenceText}"...`);
+    await this.referenceInput.waitFor({ state: 'visible', timeout: 15000 });
+    await this.referenceInput.clear();
+    await this.referenceInput.fill(referenceText);
+    console.log(`  ✅ Reference configurado`);
+    await this.wait(500);
+  }
+
+  /**
+   * Hace clic en el botón Landed Cost (id=btnLandedCost)
+   * Abre el popup de Landed Cost
+   */
+  async clickLandedCost() {
+    console.log('💰 Abriendo Landed Cost...');
+    await this.landedCostButton.waitFor({ state: 'visible', timeout: 15000 });
+    
+    try {
+      // Intento normal
+      await this.landedCostButton.click({ timeout: 5000 });
+    } catch (e) {
+      // Fallback: evaluate click (por si hay elementos sobrepuestos)
+      console.log('  ⚠️  Click normal falló, intentando evaluate...');
+      await this.landedCostButton.evaluate((el: any) => el.click());
+    }
+    
+    await this.wait(2000);
+    await this.waitForLoadingComplete();
+    console.log('✅ Popup Landed Cost abierto');
+  }
+
+  /**
+   * Hace clic en el botón Save (id=btnSave)
+   * Alias para savePO() para consistencia de nomenclatura
+   */
+  async clickSave() {
+    await this.savePO();
+  }}

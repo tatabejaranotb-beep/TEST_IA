@@ -44,7 +44,9 @@
 | # | Feature | Estado | Archivo | Tests | Ambientes | Última Act. |
 |---|---------|--------|---------|-------|-----------|-------------|
 | [000](../output/000-login-flow.md) | Login Flow | 🟢 Completado | `output/000-login-flow.md` | 5 tests pasando | Alpha, Beta | 2026-02-06 |
-| [001](../output/001-hardgoods-integration.md) | Hardgoods Integration | 🔴 Bloqueado | `output/001-hardgoods-integration.md` | 6 tests (bloqueados) | Alpha | 2026-02-09 |
+| [001](../output/001-hardgoods-integration.md) | Hardgoods Integration | � Completado | `output/001-hardgoods-integration.md` | 6 tests pasando | Alpha, Beta | 2026-02-09 |
+| [002](../output/002-webflowers-new-po-product-simple.md) | New PO - Product Simple | 🟢 Completado | `output/002-webflowers-new-po-product-simple.md` | new-po-product-simple.spec.ts | Alpha, Beta | 2026-02-09 |
+| [003](../output/003-webflowers-new-po-product-landed-cost.md) | New PO + Landed Cost | 🟡 En Progreso | `output/003-webflowers-new-po-product-landed-cost.md` | new-po-product-with-landed-cost.spec.ts | Alpha, Beta | 2026-02-09 |
 
 **Leyenda de Estados**:
 - 🟢 Completado - Funcional y validado
@@ -52,7 +54,7 @@
 - 🔴 Bloqueado - Impedimento técnico
 - ⚪ Pendiente - No iniciado
 
-**Próxima Feature**: [002] - TBD
+**Próxima Feature**: [004] - TBD
 
 ---
 

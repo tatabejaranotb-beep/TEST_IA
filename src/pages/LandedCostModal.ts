@@ -1,328 +1,289 @@
-import { Page, FrameLocator, Locator } from '@playwright/test';
+import { Page, Locator, expect } from '@playwright/test';
 import { BasePage } from './BasePage';
 
 /**
- * Page Object para el modal/ventana Landed Cost de Webflowers
- * Permite gestionar costos de desembarque por producto
+ * Page Object para el Modal de Landed Cost
  * 
- * SELECTORES BASADOS EN CÓDIGO JAVA SERENITY (REALES)
+ * Esta página se abre en una NUEVA PESTAÑA cuando se hace click en el botón
+ * "Landed Cost" desde la página de New PO.
+ * 
+ * Maneja:
+ * - Selección de checkboxes de productos
+ * - Aplicar códigos de Landed Cost a productos seleccionados
+ * - Búsqueda y selección de líneas de código LC
+ * - Captura de totales (Amount, Landed, Amount+Landed)
  */
 export class LandedCostModal extends BasePage {
-  private centerFrame: FrameLocator;
-
-  // Locators del modal Landed Cost - SELECTORES REALES DE WEBFLOWERS
-  readonly productCheckbox1: Locator;       
-  readonly productCheckbox2: Locator;       
-  readonly productCheckbox3: Locator;       
-  readonly applyButton: Locator;            
-  readonly codeSearchInput: Locator;        
-  readonly searchButton: Locator;           
-  readonly resultLine1: Locator;            
-  readonly resultLine2: Locator;            
-  readonly resultLine3: Locator;            
-  readonly applyPopupButton: Locator;       
-  readonly closeButton: Locator;            
+  // Locators principales
+  readonly applyAllButton: Locator;
+  readonly saveLineButton: Locator;
+  readonly searchInput: Locator;
+  readonly gridContainer: Locator;
   
-  // Locators para totales (labels de solo lectura) - REALES
-  readonly totalAmountLabel: Locator;       
-  readonly totalLandedLabel: Locator;       
-  readonly totalAmountLandedLabel: Locator; 
-  readonly totalAmount2Label: Locator;      
+  // Labels de totales
+  readonly totalAmountLabel: Locator;
+  readonly totalLandedLabel: Locator;
+  readonly totalAmountPlusLandedLabel: Locator;
 
   constructor(page: Page) {
     super(page);
     
-    this.centerFrame = this.page.frameLocator('iframe').nth(2);
+    // Botones de acción
+    this.applyAllButton = page.locator('#btnAddlandedCostAll');
+    this.saveLineButton = page.locator('#btnSavelandeCostByLine');
     
-    // Checkboxes para seleccionar productos (grilla principal)
-    this.productCheckbox1 = this.centerFrame.locator("(//div[@ref='eContainer']//input[@ref='eInput'])[1]");
-    this.productCheckbox2 = this.centerFrame.locator("(//div[@ref='eContainer']//input[@ref='eInput'])[2]");
-    this.productCheckbox3 = this.centerFrame.locator("(//div[@ref='eContainer']//input[@ref='eInput'])[3]");
+    // Campo de búsqueda en el modal de selección de código (ng-model correcto)
+    this.searchInput = page.locator('xpath=//input[@ng-model="filters.CodeOrDescription"]');
     
-    // Botón para abrir popup de Landed Cost
-    this.applyButton = this.centerFrame.locator('#btnAddlandedCostAll');
+    // Grid con resultados
+    this.gridContainer = page.locator('#materialModallandeCostByLine');
     
-    // Campo de búsqueda de código en el popup
-    this.codeSearchInput = this.centerFrame.locator("//input[@ng-model='filters.CodeOrDescription']");
-    this.searchButton = this.centerFrame.locator('#btnQuickSearch');
-    
-    // Líneas de resultados en el popup (seleccionables)
-    this.resultLine1 = this.centerFrame.locator("(//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[1]");
-    this.resultLine2 = this.centerFrame.locator("(//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[2]");
-    this.resultLine3 = this.centerFrame.locator("(//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[3]");
-    
-    // Botón para aplicar el Landed Cost seleccionado en el popup
-    this.applyPopupButton = this.centerFrame.locator('#btnSavelandeCostByLine');
-    
-    // Botón para cerrar el popup
-    this.closeButton = this.centerFrame.locator("//i[@class='ght-icons ght-icons-close float-r material-modal-close closmodal']");
-    
-    // LABELS DE TOTALES (pantalla principal PO)
-    this.totalAmountLabel = this.centerFrame.locator("(//label[@class='wf-label ml-1 font-weight-bold ng-binding'])[1]");
-    this.totalLandedLabel = this.centerFrame.locator("(//label[@class='wf-label ml-1 font-weight-bold ng-binding'])[2]");
-    this.totalAmountLandedLabel = this.centerFrame.locator("(//label[@class='wf-label ml-1 font-weight-bold ng-binding'])[3]");
-    this.totalAmount2Label = this.centerFrame.locator('#lblPurchaseOrderAmount');
+    // Labels de totales (usar selector correcto del backup: labels con clase wf-label)
+    // NOTA: Estos labels están en la pantalla principal de Landed Cost, NO en el modal de búsqueda
+    const totalLabels = page.locator('xpath=//label[@class="wf-label ml-1 font-weight-bold ng-binding"]');
+    this.totalAmountLabel = totalLabels.nth(0);
+    this.totalLandedLabel = totalLabels.nth(1);
+    this.totalAmountPlusLandedLabel = totalLabels.nth(2);
   }
 
   /**
-   * Selecciona checkboxes de productos en la grilla principal ANTES de abrir Landed Cost
-   * @param productIndexes - Array de índices de productos a seleccionar (1-based: [1, 2, 3])
+   * Marca checkboxes específicos de productos en el grid
+   * IMPORTANTE: Usa check() que es idempotente (si ya está marcado, no hace nada)
+   * 
+   * @param checkboxIndexes - Array de índices de checkboxes a marcar (1-indexed)
+   * @example await landedCostModal.checkProducts([1, 2]); // Marca checkbox 1 y 2
    */
-  async selectProductCheckboxes(productIndexes: number[]) {
-    console.log(`☑️  Seleccionando ${productIndexes.length} producto(s) para Landed Cost...`);
+  async checkProducts(checkboxIndexes: number[]) {
+    console.log(`      ☑️  Marcando ${checkboxIndexes.length} checkbox(es)...`);
     
-    for (const index of productIndexes) {
-      let checkbox: Locator;
+    for (const index of checkboxIndexes) {
+      // XPath para checkbox en AgGrid: (//div[@ref='eContainer']//input[@ref='eInput'])[index]
+      const checkbox = this.page.locator(`xpath=(//div[@ref='eContainer']//input[@ref='eInput'])[${index}]`);
+      await checkbox.waitFor({ state: 'attached', timeout: 10000 });
       
-      switch (index) {
-        case 1:
-          checkbox = this.productCheckbox1;
-          break;
-        case 2:
-          checkbox = this.productCheckbox2;
-          break;
-        case 3:
-          checkbox = this.productCheckbox3;
-          break;
-        default:
-          console.log(`⚠️  Índice ${index} no soportado (solo 1, 2, 3)`);
-          continue;
-      }
-      
-      await checkbox.waitFor({ state: 'visible', timeout: 10000 });
+      // Usar check() con force: true como en el backup
+      // check() es idempotente: si ya está marcado, no hace nada
       await checkbox.check({ force: true });
-      console.log(`  ✅ Producto ${index} seleccionado`);
-      await this.wait(500);
+      await this.wait(300);
+      
+      console.log(`        ✓ Checkbox ${index} marcado`);
     }
   }
 
   /**
-   * Abre la ventana/modal de Landed Cost haciendo clic en btnAddlandedCostAll
+   * Click en botón "Apply" para abrir modal de selección de código LC
    */
-  async openLandedCostPopup() {
-    console.log('💰 Abriendo popup de Landed Cost...');
-    
-    await this.applyButton.waitFor({ state: 'visible', timeout: 10000 });
-    await this.applyButton.click();
-    await this.wait(2000);
-    await this.waitForLoadingComplete(this.centerFrame);
-    console.log('✅ Popup de Landed Cost abierto');
-  }
-
-  /**
-   * Busca un código de Landed Cost en el popup
-   * @param code - Código a buscar (ej: "AIR", "OCEAN", "LC-001")
-   */
-  async searchLandedCostCode(code: string) {
-    console.log(`  🔎 Buscando código "${code}" en popup Landed Cost...`);
-    
-    await this.codeSearchInput.waitFor({ state: 'visible', timeout: 10000 });
-    await this.codeSearchInput.clear();
-    await this.codeSearchInput.fill(code);
+  async clickApplyToAll() {
+    console.log(`      🔓 Click en Apply (abre modal de códigos LC)...`);
+    await this.applyAllButton.click();
     await this.wait(1000);
-    
-    await this.searchButton.click();
-    console.log('  ⏳ Esperando resultados de búsqueda...');
-    await this.wait(2000);
-    await this.waitForLoadingComplete(this.centerFrame);
-    
-    console.log(`  ✅ Búsqueda completada: "${code}"`);
   }
 
   /**
-   * Selecciona una línea de resultados en el popup de Landed Cost
-   * @param lineNumber - Número de línea (1, 2, o 3)
+   * Busca un término en el modal de códigos LC y hace clic en buscar
+   * 
+   * @param searchTerm - Término a buscar (ej: "Rose")
    */
-  async selectResultLine(lineNumber: number) {
-    console.log(`  📝 Seleccionando línea ${lineNumber} de resultados...`);
-    
-    let resultLine: Locator;
-    
-    switch (lineNumber) {
-      case 1:
-        resultLine = this.resultLine1;
-        break;
-      case 2:
-        resultLine = this.resultLine2;
-        break;
-      case 3:
-        resultLine = this.resultLine3;
-        break;
-      default:
-        throw new Error(`Línea ${lineNumber} no soportada (solo 1, 2, 3)`);
-    }
-    
-    await resultLine.waitFor({ state: 'visible', timeout: 10000 });
-    await resultLine.click({ force: true });
+  async searchLandedCostCode(searchTerm: string) {
+    console.log(`      🔍 Buscando código LC: "${searchTerm}"...`);
+    await this.searchInput.fill(searchTerm);
     await this.wait(500);
     
-    console.log(`  ✅ Línea ${lineNumber} seleccionada`);
+    // Click en botón de búsqueda (btnQuickSearch)
+    const searchBtn = this.page.locator('#btnQuickSearch');
+    await searchBtn.click();
+    await this.wait(3000); // Esperar resultados
+    
+    // Esperar que desaparezca "Working..."
+    await this.waitForLoadingComplete();
   }
 
   /**
-   * Aplica el Landed Cost seleccionado en el popup (btnSavelandeCostByLine)
+   * Selecciona una línea específica del grid de resultados
+   * 
+   * @param lineNumber - Número de línea a seleccionar (1-indexed)
    */
-  async applyLandedCostInPopup() {
-    console.log('  💾 Aplicando Landed Cost seleccionado en popup...');
+  async selectLine(lineNumber: number) {
+    console.log(`      ✓ Seleccionando línea ${lineNumber}...`);
     
-    await this.applyPopupButton.waitFor({ state: 'visible', timeout: 10000 });
-    await this.applyPopupButton.click();
-    await this.wait(2000);
-    await this.waitForLoadingComplete(this.centerFrame);
+    // Click en la fila específica del grid dentro del modal
+    // XPath del backup que funciona: (//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[lineNumber]
+    const row = this.page.locator(`xpath=(//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[${lineNumber}]`);
+    await row.waitFor({ state: 'visible', timeout: 10000 });
     
-    console.log('  ✅ Landed Cost aplicado');
+    // Hacer scroll al elemento primero
+    await row.scrollIntoViewIfNeeded().catch(() => {});
+    await this.wait(500);
+    
+    // Intentar click normal primero
+    await row.click();
+    await this.wait(300);
   }
 
   /**
-   * Captura todos los totales de la pantalla principal PO
-   * @returns Objeto con los 4 totales capturados
+   * Click en botón "Apply" del popup para guardar el código LC asignado
+   * y cerrar el modal manualmente
+   */
+  async saveAndClosePopup() {
+    console.log(`      ✅ Guardando código LC (btnSavelandeCostByLine)...`);
+    await this.saveLineButton.click();
+    await this.wait(1000);
+    
+    // El modal NO se cierra automáticamente, hay que hacer click en botón Close
+    console.log(`      🔒 Cerrando modal (btnClose)...`);
+    const closeButton = this.page.locator('xpath=//i[@class="ght-icons ght-icons-close float-r material-modal-close closmodal"]');
+    await closeButton.click().catch(() => {
+      console.log(`      ⚠️  Click en close button falló, modal posiblemente ya cerrado`);
+    });
+    await this.wait(500);
+    
+    // Ahora SÍ esperar que el popup desaparezca del DOM
+    await this.page.waitForSelector('#materialModallandeCostByLine', {
+      state: 'hidden',
+      timeout: 10000
+    });
+    console.log(`      ✅ Modal de búsqueda LC cerrado completamente`);
+    
+    // IMPORTANTE: Después de cerrar el modal, la pantalla New PO se actualiza
+    // Dar tiempo para que se actualicen los valores en la página principal
+    console.log(`      ⏳ Esperando actualización de pantalla New PO...`);
+    await this.wait(2000);
+  }
+
+  /**
+   * Flujo completo: asignar código LC a productos seleccionados
+   * 
+   * @param checkboxIndexes - Checkboxes a marcar
+   * @param searchTerm - Término de búsqueda de código LC
+   * @param lineNumber - Línea del grid a seleccionar
+   */
+  async assignLandedCostToProducts(
+    checkboxIndexes: number[],
+    searchTerm: string,
+    lineNumber: number
+  ) {
+    // Paso 1: Marcar checkboxes
+    await this.checkProducts(checkboxIndexes);
+    
+    // Paso 2: Abrir modal de códigos LC
+    await this.clickApplyToAll();
+    
+    // Paso 3: Buscar código
+    await this.searchLandedCostCode(searchTerm);
+    
+    // Paso 4: Seleccionar línea
+    await this.selectLine(lineNumber);
+    
+    // Paso 5: Guardar y cerrar
+    await this.saveAndClosePopup();
+  }
+
+  /**
+   * Captura los totales del pie de página del grid
+   * 
+   * @returns Objeto con los 3 totales como números
    */
   async captureTotals(): Promise<{
     totalAmount: number;
     totalLanded: number;
-    totalAmountLanded: number;
-    totalAmount2: number;
+    totalAmountPlusLanded: number;
+    landedCost: number;
   }> {
-    console.log('📊 Capturando totales de la pantalla PO...');
+    console.log('      💰 Capturando totales del grid...');
     
+    // Espera de 1500ms para que los totales se actualicen (como en backup)
     await this.wait(1500);
     
-    const totalAmountText = await this.totalAmountLabel.innerText().catch(() => '0');
-    const totalLandedText = await this.totalLandedLabel.innerText().catch(() => '0');
-    const totalAmountLandedText = await this.totalAmountLandedLabel.innerText().catch(() => '0');
-    const totalAmount2Text = await this.totalAmount2Label.innerText().catch(() => '0');
+    // Verificar cuántos labels se encuentran
+    const labelsLocator = this.page.locator('xpath=//label[@class="wf-label ml-1 font-weight-bold ng-binding"]');
+    const count = await labelsLocator.count();
+    console.log(`        📊 Labels encontrados: ${count}`);
     
+    if (count < 3) {
+      console.log(`        ⚠️  Se esperaban 3 labels, se encontraron ${count}`);
+    }
+    
+    // Capturar textos
+    const totalAmountText = await this.totalAmountLabel.innerText();
+    const totalLandedText = await this.totalLandedLabel.innerText();
+    const totalAmountPlusLandedText = await this.totalAmountPlusLandedLabel.innerText();
+    
+    console.log(`        Total Amount: ${totalAmountText}`);
+    console.log(`        Total Landed: ${totalLandedText}`);
+    console.log(`        Total Amount + Landed: ${totalAmountPlusLandedText}`);
+    
+    // Parsear strings a números (formato: "$ 1,560.00")
+    // Eliminar $, espacios y comas, luego convertir a número
     const parseAmount = (text: string): number => {
-      const cleaned = text.replace(/[$,]/g, '').trim();
-      return parseFloat(cleaned) || 0;
+      const cleaned = text.replace(/[$,\s]/g, '');
+      return parseFloat(cleaned);
     };
     
-    const totals = {
-      totalAmount: parseAmount(totalAmountText),
-      totalLanded: parseAmount(totalLandedText),
-      totalAmountLanded: parseAmount(totalAmountLandedText),
-      totalAmount2: parseAmount(totalAmount2Text)
-    };
-    
-    console.log('\n╔═══════════════════════════════════════════════╗');
-    console.log('║          TOTALES CAPTURADOS                   ║');
-    console.log('╠═══════════════════════════════════════════════╣');
-    console.log(`║ Total Amount:        ${totals.totalAmount.toFixed(2).padStart(15)} ║`);
-    console.log(`║ Total Landed:        ${totals.totalLanded.toFixed(2).padStart(15)} ║`);
-    console.log(`║ Total Amount+Landed: ${totals.totalAmountLanded.toFixed(2).padStart(15)} ║`);
-    console.log(`║ Total Amount (alt):  ${totals.totalAmount2.toFixed(2).padStart(15)} ║`);
-    console.log('╚═══════════════════════════════════════════════╝\n');
-    
-    return totals;
-  }
-
-  /**
-   * Valida que Total Amount + Total Landed = Total Amount+Landed
-   */
-  validateTotalAmountPlusLanded(totals: { totalAmount: number; totalLanded: number; totalAmountLanded: number }): boolean {
-    console.log('✔️  Validando: Total Amount + Total Landed = Total Amount+Landed...');
-    
-    const tolerance = 0.1;
-    const calculated = totals.totalAmount + totals.totalLanded;
-    const difference = Math.abs(calculated - totals.totalAmountLanded);
-    const isValid = difference <= tolerance;
-    
-    if (isValid) {
-      console.log(`  ✅ VALIDACIÓN EXITOSA: ${totals.totalAmount.toFixed(2)} + ${totals.totalLanded.toFixed(2)} = ${calculated.toFixed(2)} ≈ ${totals.totalAmountLanded.toFixed(2)}`);
-      console.log(`  📐 Diferencia: ${difference.toFixed(2)} (tolerancia: ${tolerance})`);
-    } else {
-      console.log(`  ❌ VALIDACIÓN FALLIDA: ${totals.totalAmount.toFixed(2)} + ${totals.totalLanded.toFixed(2)} = ${calculated.toFixed(2)} ≠ ${totals.totalAmountLanded.toFixed(2)}`);
-      console.log(`  📐 Diferencia: ${difference.toFixed(2)} (excede tolerancia de ${tolerance})`);
-    }
-    
-    return isValid;
-  }
-
-  /**
-   * Valida que Total Amount coincida con Total Amount2
-   */
-  validateTotalAmountConsistency(totals: { totalAmount: number; totalAmount2: number }): boolean {
-    console.log('✔️  Validando: Total Amount vs Total Amount (alternativo)...');
-    
-    const tolerance = 0.1;
-    const difference = Math.abs(totals.totalAmount - totals.totalAmount2);
-    const isValid = difference <= tolerance;
-    
-    if (isValid) {
-      console.log(`  ✅ VALIDACIÓN EXITOSA: Total Amount (${totals.totalAmount.toFixed(2)}) ≈ Total Amount2 (${totals.totalAmount2.toFixed(2)})`);
-      console.log(`  📐 Diferencia: ${difference.toFixed(2)} (tolerancia: ${tolerance})`);
-    } else {
-      console.log(`  ❌ VALIDACIÓN FALLIDA: Total Amount (${totals.totalAmount.toFixed(2)}) ≠ Total Amount2 (${totals.totalAmount2.toFixed(2)})`);
-      console.log(`  📐 Diferencia: ${difference.toFixed(2)} (excede tolerancia de ${tolerance})`);
-    }
-    
-    return isValid;
-  }
-
-  /**
-   * Cierra el popup de Landed Cost
-   */
-  async closeLandedCostPopup() {
-    console.log('🚪 Cerrando popup de Landed Cost...');
-    
-    try {
-      await this.closeButton.waitFor({ state: 'visible', timeout: 10000 });
-      await this.closeButton.click();
-      await this.wait(1000);
-      console.log('✅ Popup cerrado');
-    } catch (error) {
-      console.log('⚠️  No se pudo cerrar popup');
-      await this.page.keyboard.press('Escape');
-      await this.wait(500);
-    }
-  }
-
-  /**
-   * Flujo completo de Landed Cost basado en IDs REALES de Webflowers
-   */
-  async processLandedCostFlow(
-    productIndexes: number[], 
-    codes: string[]
-  ): Promise<{
-    totals: { totalAmount: number; totalLanded: number; totalAmountLanded: number; totalAmount2: number };
-    validation: { sumValid: boolean; consistencyValid: boolean };
-  }> {
-    console.log('\n╔═══════════════════════════════════════════════╗');
-    console.log('║      INICIANDO FLUJO LANDED COST              ║');
-    console.log('╚═══════════════════════════════════════════════╝\n');
-    
-    await this.selectProductCheckboxes(productIndexes);
-    await this.openLandedCostPopup();
-    
-    for (let i = 0; i < productIndexes.length; i++) {
-      const productIndex = productIndexes[i];
-      const code = codes[i] || `LC-${i + 1}`;
-      
-      console.log(`\n--- PROCESANDO PRODUCTO ${productIndex} (${i + 1}/${productIndexes.length}) ---`);
-      
-      await this.searchLandedCostCode(code);
-      await this.selectResultLine(1);
-      await this.applyLandedCostInPopup();
-      
-      if (i < productIndexes.length - 1) {
-        await this.wait(1500);
-      }
-    }
-    
-    await this.closeLandedCostPopup();
-    await this.wait(2000);
-    
-    const totals = await this.captureTotals();
-    const sumValid = this.validateTotalAmountPlusLanded(totals);
-    const consistencyValid = this.validateTotalAmountConsistency(totals);
-    
-    console.log('\n╔═══════════════════════════════════════════════╗');
-    console.log('║      FLUJO LANDED COST COMPLETADO             ║');
-    console.log('╚═══════════════════════════════════════════════╝\n');
+    const totalAmount = parseAmount(totalAmountText);
+    const totalLanded = parseAmount(totalLandedText);
+    const totalAmountPlusLanded = parseAmount(totalAmountPlusLandedText);
+    const landedCost = totalLanded; // Landed Cost es igual a Total Landed
     
     return {
-      totals,
-      validation: { sumValid, consistencyValid }
+      totalAmount,
+      totalLanded,
+      totalAmountPlusLanded,
+      landedCost
     };
+  }
+
+  /**
+   * Cierra la pestaña de Landed Cost y vuelve a la pestaña original de PO
+   */
+  async closeAndReturnToPO() {
+    console.log('      🔙 Cerrando modal de Landed Cost...');
+    await this.page.close();
+    console.log('      ✅ Retornado a página de PO');
+  }
+
+  /**
+   * Espera que el grid cargue completamente
+   */
+  async waitForGridLoad() {
+    await this.gridContainer.waitFor({ state: 'visible', timeout: 15000 });
+    await this.wait(1000);
+  }
+
+  /**
+   * Convierte un string de moneda a número
+   * Ej: "$1,234.56" -> 1234.56
+   */
+  static parseCurrency(value: string): number {
+    return parseFloat(value.replace(/[$,]/g, ''));
+  }
+
+  /**
+   * Valida que la suma de totales sea correcta con precisión decimal
+   * 
+   * @param totals - Objeto con los 3 totales
+   * @param precision - Tolerancia de diferencia (default: 0.0001)
+   * @returns true si la validación pasa
+   */
+  static validateTotalsSum(
+    totals: { totalAmount: string; totalLanded: string; totalAmountPlusLanded: string },
+    precision: number = 0.0001
+  ): boolean {
+    const amount = LandedCostModal.parseCurrency(totals.totalAmount);
+    const landed = LandedCostModal.parseCurrency(totals.totalLanded);
+    const sum = LandedCostModal.parseCurrency(totals.totalAmountPlusLanded);
+    
+    const calculatedSum = amount + landed;
+    const diff = Math.abs(calculatedSum - sum);
+    
+    console.log(`\n🔢 VALIDACIÓN DE TOTALES:`);
+    console.log(`   Amount:         ${amount}`);
+    console.log(`   Landed:         ${landed}`);
+    console.log(`   Sum (calc):     ${calculatedSum}`);
+    console.log(`   Sum (actual):   ${sum}`);
+    console.log(`   Diff:           ${diff}`);
+    console.log(`   Precision:      ${precision}`);
+    console.log(`   Valid:          ${diff < precision ? '✅ SÍ' : '❌ NO'}\n`);
+    
+    return diff < precision;
   }
 }

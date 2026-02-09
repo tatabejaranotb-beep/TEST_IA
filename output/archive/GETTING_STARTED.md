@@ -56,6 +56,10 @@ notepad .env
 ALPHA_BASE_URL=https://alpha.webflowers.com
 ALPHA_USERNAME=tu_usuario_alpha@example.com
 ALPHA_PASSWORD=tu_password_alpha
+ALPHA_SERVIDOR_BD=ghtalphaserver.database.windows.net
+ALPHA_BD=WebFlowersAlpha_MBB
+ALPHA_USER_BD=Developer
+ALPHA_PASS_BD=Desarrollo123
 
 # ============================================
 # AMBIENTE BETA (Staging)
@@ -63,6 +67,10 @@ ALPHA_PASSWORD=tu_password_alpha
 BETA_BASE_URL=https://beta.webflowers.com
 BETA_USERNAME=tu_usuario_beta@example.com
 BETA_PASSWORD=tu_password_beta
+ALPHA_SERVIDOR_BD=ghtalphaserver.database.windows.net
+ALPHA_BD=WebFlowersAlpha_MBB
+ALPHA_USER_BD=Developer
+ALPHA_PASS_BD=Desarrollo123
 
 # ============================================
 # AMBIENTE PROD (Production)
@@ -70,6 +78,10 @@ BETA_PASSWORD=tu_password_beta
 PROD_BASE_URL=https://webflowers.com
 PROD_USERNAME=tu_usuario_prod@example.com
 PROD_PASSWORD=tu_password_prod
+ALPHA_SERVIDOR_BD=xxxxxxx.database.windows.net
+ALPHA_BD=WebFlowersAlpha_MBB
+ALPHA_USER_BD=Developer
+ALPHA_PASS_BD=Desarrollo123
 ```
 
 ⚠️ **IMPORTANTE**: El archivo `.env` contiene credenciales sensibles y NO debe commitearse a Git (ya está en `.gitignore`).
