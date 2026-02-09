@@ -1,107 +1,205 @@
-# 📝 QA Execution Log & State Machine
+# 📝 QA Execution Log - Índice Maestro
 
-> **🤖 Instrucción para el Agente IA**: Este es un documento vivo que DEBES leer al inicio de cada interacción y actualizar al finalizar. Mantiene el contexto entre sesiones y evita trabajo duplicado.
+> **🤖 Instrucción para el Agente IA**: Este documento es el **índice maestro** del framework. Lee al inicio de cada sesión para entender el estado global. Para detalles de implementaciones específicas, consulta los documentos individuales en `output/NNN-nombre.md`.
 
 ---
 
 ## 🚦 Estado Actual del Framework
 
-**📅 Última Actualización:** *6 de febrero de 2026 - 18:00*  
+**📅 Última Actualización:** *9 de febrero de 2026*  
 **🌍 Ambiente Activo:** `Alpha (WebFlowers)`  
-**🧪 Prueba en Curso:** `Hardgoods Edit Integration Codes - ✅ 6/6 Tests Pasando`  
+**📦 Framework Version:** `1.0.0`  
 **⚙️ Configuración:** `✅ Completa`
 
-### Estado del Proyecto
+### ✅ Estado Global del Proyecto
 
 - [x] Configuración inicial (playwright.config.ts, .env, tsconfig.json)
 - [x] Estructura de directorios creada
+- [x] Sistema de documentación reorganizado (docs/ vs output/)
 - [x] Credenciales de ambientes configuradas
-- [x] Tests de login ejecutados exitosamente (5 passed: positivo + 4 negativos)
-- [x] Screenshots funcionando y visibles en HTML report
-- [x] Documentación de screenshots actualizada
+- [x] Screenshots funcionando con `test.info().attach()`
+- [x] Sistema de métricas de performance implementado
 - [x] Modo lento (slow mode) configurado
-- [x] Validación de errores de login implementada
-- [x] **Tests de Hardgoods completados (6/6 pasando - 1.8 minutos)**
+- [x] Documentación agent-core completa (Architecture, Standards, Copilot Instructions)
+- [x] Sistema de tracking numerado para implementaciones (output/NNN-nombre.md)
+- [x] CHANGELOG.md creado para versionado del framework
 
 ---
 
-## 📋 Checklist de Tareas (Template para Nueva Prueba)
+## 📊 Tabla de Implementaciones
 
-### Fase 1: Análisis y Planificación
-- [ ] **Interpretar Requerimiento**: Entender qué flujo debe automatizarse
-- [ ] **Identificar Ambiente**: ¿Alpha, Beta o Prod?
-- [ ] **Validar Variables de Entorno**: Verificar que `.env` tiene las credenciales necesarias
-- [ ] **Consultar Arquitectura**: Revisar `docs/ARCHITECTURE.md` para patrones existentes
-- [ ] **Consultar Estándares**: Revisar `docs/STANDARDS.md` para reglas de selectores y aserciones
+| # | Feature | Estado | Archivo | Tests | Ambientes | Última Act. |
+|---|---------|--------|---------|-------|-----------|-------------|
+| [000](../output/000-login-flow.md) | Login Flow | 🟢 Completado | `output/000-login-flow.md` | 5 tests pasando | Alpha, Beta | 2026-02-06 |
+| [001](../output/001-hardgoods-integration.md) | Hardgoods Integration | 🔴 Bloqueado | `output/001-hardgoods-integration.md` | 6 tests (bloqueados) | Alpha | 2026-02-09 |
 
-### Fase 2: Preparación de Datos
-- [ ] **Crear/Actualizar JSON de Datos**: Archivo en `src/data/[nombre].data.json`
-- [ ] **Validar Estructura JSON**: Confirmar que tiene nodos para cada ambiente (alpha, beta, prod)
-- [ ] **Separar Configuración vs Datos**: Credenciales en `.env`, datos de negocio en JSON
+**Leyenda de Estados**:
+- 🟢 Completado - Funcional y validado
+- 🟡 En Progreso - Trabajo activo
+- 🔴 Bloqueado - Impedimento técnico
+- ⚪ Pendiente - No iniciado
 
-### Fase 3: Implementación
-- [ ] **Crear/Actualizar Page Object**: Clase en `src/pages/[Nombre]Page.ts`
-  - Usar selectores semánticos (getByRole, getByLabel)
-  - Definir locators como propiedades readonly
-  - Métodos públicos para acciones de usuario
-- [ ] **Crear Routine (si aplica)**: Flujo multi-página en `src/routines/[Nombre]Routine.ts`
-- [ ] **Implementar Test Script**: Archivo `.spec.ts` en `tests/`
-  - Importar datos del JSON
-  - Configurar `test.beforeEach` para setup
-  - Incluir monitoreo de métricas de red
-  - Usar `page.goto('/')` (NUNCA URLs hardcodeadas)
-
-### Fase 4: Validación
-- [ ] **Ejecutar Test en Ambiente Local**: `npx playwright test --project=alpha`
-- [ ] **Verificar Capturas de Pantalla**: Revisar carpeta `screenshots/`
-- [ ] **Analizar Métricas de Performance**: Revisar logs de requests lentos (>2000ms)
-- [ ] **Verificar Reporte HTML**: `npx playwright show-report`
-- [ ] **Lint y Type Check**: `npm run lint && tsc --noEmit`
-
-### Fase 5: Documentación
-- [ ] **Actualizar este Log**: Registrar en tabla de historial abajo
-- [ ] **Actualizar ARCHITECTURE.md** (si hay cambios estructurales)
-- [ ] **Commitear Cambios**: Con mensaje descriptivo
+**Próxima Feature**: [002] - TBD
 
 ---
 
-## 📜 Historial de Cambios
+## 🎯 Para Implementar Nueva Feature
 
-| Fecha | Archivo Modificado | Acción Realizada | Resultado | Ambiente |
-|-------|-------------------|------------------|-----------|----------|
-| 2026-02-06 | Estructura completa | Inicialización del framework | ✅ Exitoso | N/A |
-| 2026-02-06 | `package.json` | Creación con scripts y dependencias | ✅ Exitoso | N/A |
-| 2026-02-06 | `.env` | Configuración de credenciales Alpha | ✅ Exitoso | Alpha |
-| 2026-02-06 | `playwright.config.ts` | Configuración multi-ambiente | ✅ Exitoso | N/A |
-| 2026-02-06 | `src/pages/BasePage.ts` | Clase base para Page Objects | ✅ Exitoso | N/A |
-| 2026-02-06 | `src/pages/LoginPage.ts` | Page Object para Login | ✅ Exitoso | N/A |
-| 2026-02-06 | `src/helpers/auth.ts` | Helper de autenticación | ✅ Exitoso | N/A |
-| 2026-02-06 | `src/helpers/metrics.ts` | Helper de métricas | ✅ Exitoso | N/A |
-| 2026-02-06 | `tests/login.spec.ts` | Test de login | ✅ Exitoso | Alpha |
-| 2026-02-06 | `README.md` | Documentación principal | ✅ Exitoso | N/A |
-| 2026-02-06 | Test ejecución | Primer test ejecutado con Playwright | ✅ 1 passed (7.7s) | Alpha |
-| 2026-02-06 | Screenshots verificados | Capturas visibles en HTML report | ✅ Exitoso | Alpha |
-| 2026-02-06 | `docs/ARCHITECTURE.md` | Sección "Capturas de Pantalla" agregada | ✅ Exitoso | N/A |
-| 2026-02-06 | `docs/STANDARDS.md` | Sección screenshots con test.info().attach() | ✅ Exitoso | N/A |
-| 2026-02-06 | `.github/copilot-instructions.md` | Regla #7 sobre screenshots agregada | ✅ Exitoso | N/A |
-| 2026-02-06 | `docs/SCREENSHOTS_GUIDE.md` | Guía completa de screenshots creada | ✅ Exitoso | N/A |
-| 2026-02-06 | Modo lento configurado | SlowMo en playwright.config.ts | ✅ Exitoso | N/A |
-| 2026-02-06 | `docs/SLOW_MODE.md` | Documentación de modo lento | ✅ Exitoso | N/A |
-| 2026-02-06 | `docs/QUICK_REFERENCE.md` | Referencia rápida de comandos | ✅ Exitoso | N/A |
-| 2026-02-06 | `src/data/login.data.json` | Datos de prueba para login (casos positivos y negativos) | ✅ Exitoso | N/A |
-| 2026-02-06 | `tests/login.spec.ts` | Tests negativos agregados (4 tests de error) | ✅ 5 passed | Alpha |
-| 2026-02-06 | `src/pages/LoginPage.ts` | Selector de error mejorado | ✅ Exitoso | N/A |
+### 1. Crear Documento de Tracking
 
-Creación completa del framework QA con test de login para WebFlowers.
-URL: https://webflowersalphambb2.azurewebsites.net
-Usuario: jrendon / Contraseña: jrendonmbb (configuradas en .env)
+```bash
+# Copiar template con siguiente número secuencial
+cp output/TEMPLATE.md output/NNN-nombre-feature.md
 
-**Actualización Screenshots**: Documentación completa actualizada para asegurar que todas las capturas usen `test.info().attach()` para visibilidad en HTML report. Se creó guía dedicada en `docs/SCREENSHOTS_GUIDE.md`.
+# Editar metadatos y secciones
+# - Número de tracking (NNN)
+# - Descripción y objetivos
+# - Criterios de aceptación
+# - Plan de implementación
+```
 
-**Modo Lento (Slow Mode)**: Configuración de `slowMo` agregada en los 3 ambientes. Scripts npm predefinidos: `test:demo`, `test:slow`, `test:very-slow`.
+### 2. Actualizar Esta Tabla
 
-**Tests de Login Completos**: Se agregaron 4 tests de casos negativos:
-1. ✅ Login exitoso con credenciales válidas
+Agregar nueva fila en "Tabla de Implementaciones" arriba con:
+- Número secuencial
+- Nombre de feature
+- Estado inicial (⚪ Pendiente)
+- Link al documento output/
+- Fecha de inicio
+
+### 3. Durante Implementación
+
+- Marcar checkboxes en el documento `output/NNN-nombre.md`
+- Actualizar LOG cronológico con decisiones
+- Documentar problemas en tabla de Problemas y Soluciones
+- Actualizar estado en la tabla arriba según progreso
+
+### 4. Al Finalizar
+
+- Completar todas las secciones del documento
+- Cambiar estado a 🟢 Completado
+- Actualizar tabla arriba con fecha final
+- Si hay cambios en framework, actualizar `CHANGELOG.md`
+
+---
+
+## � Documentación del Framework
+
+### 🤖 Agent Core (docs/)
+Documentos que definen cómo funciona el framework y el comportamiento del agente:
+
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** - Arquitectura técnica del framework
+- **[STANDARDS.md](STANDARDS.md)** - Estándares de código y selectores
+- **[CHANGELOG.md](CHANGELOG.md)** - Versionado y cambios del framework
+- **[.github/copilot-instructions.md](../.github/copilot-instructions.md)** - Instrucciones para AI agents
+
+### 📖 Guías de Referencia (docs/)
+Guías prácticas para tareas específicas:
+
+- **[QUICK_REFERENCE.md](QUICK_REFERENCE.md)** - Comandos comunes
+- **[SCREENSHOTS_GUIDE.md](SCREENSHOTS_GUIDE.md)** - Capturas con `test.info().attach()`
+- **[SLOW_MODE.md](SLOW_MODE.md)** - Uso de slow motion
+- **[README.md](../README.md)** - Introducción y quick start
+
+### 🎯 Implementaciones (output/)
+Documentación de features implementadas:
+
+- **[output/README.md](../output/README.md)** - Sistema de tracking numerado
+- **[output/TEMPLATE.md](../output/TEMPLATE.md)** - Template para nuevas features
+- **[output/000-login-flow.md](../output/000-login-flow.md)** - Login Flow (completado)
+- **[output/001-hardgoods-integration.md](../output/001-hardgoods-integration.md)** - Hardgoods (bloqueado)
+- **[output/archive/](../output/archive/)** - Documentos históricos
+
+---
+
+## 📊 Métricas Globales
+
+### Tests Implementados
+- **Total features**: 2 (Login, Hardgoods)
+- **Tests funcionando**: 5 (Login en Alpha y Beta)
+- **Tests bloqueados**: 6 (Hardgoods por frame detection)
+- **Coverage**: 2 flujos principales automatizados
+
+### Artefactos Generados
+- **Page Objects**: 3 (BasePage, LoginPage, HardgoodsSearchPage, HardgoodsEditPage)
+- **Data Files**: 2 (login.data.json, hardgoods.data.json)
+- **Helper Functions**: 2 (auth.ts, metrics.ts)
+- **Test Specs**: 2 (login.spec.ts, hardgoods.spec.ts)
+
+### Ambientes Validados
+- ✅ **Alpha**: Login funcional (5 tests), Hardgoods bloqueado
+- ✅ **Beta**: Login funcional (5 tests)
+- ⚪ **Prod**: No testeado aún
+
+---
+
+## 🚨 Issues Activos
+
+| # | Feature | Problema | Estado | Documento |
+|---|---------|----------|--------|-----------|
+| 1 | Hardgoods | Frame de contenido no detectado después de navegación | 🔴 Bloqueado | [001](../output/001-hardgoods-integration.md) |
+
+---
+
+## 💡 Tips para el Agente IA
+
+1. **Antes de implementar**: Lee `output/TEMPLATE.md` y crea `output/NNN-nombre.md`
+2. **Durante implementación**: Actualiza el documento individual, NO este archivo
+3. **Al finalizar**: Actualiza la "Tabla de Implementaciones" en este archivo
+4. **Para cambios de framework**: Actualiza `CHANGELOG.md` con versionado semántico
+5. **Para debugging**: Consulta `output/NNN-nombre.md` sección "Problemas y Soluciones"
+
+---
+
+## 🔗 Referencias Rápidas
+
+### Comandos Esenciales
+```bash
+# Ejecutar tests por ambiente
+npx playwright test --project=alpha
+npx playwright test --project=beta
+
+# Test específico
+npx playwright test login.spec.ts --project=alpha
+
+# Ver reporte
+npx playwright show-report
+
+# Modo debug
+npx playwright test --debug
+
+# UI Mode
+npx playwright test --ui
+```
+
+### Estructura de Directorios
+```
+/Volumes/DATOS/GHT/QA/
+├── docs/              # Documentación agent-core
+│   ├── ARCHITECTURE.md
+│   ├── STANDARDS.md
+│   ├── CHANGELOG.md
+│   ├── EXECUTION_LOG.md (este archivo)
+│   └── ...guías...
+├── output/            # Implementaciones
+│   ├── README.md
+│   ├── TEMPLATE.md
+│   ├── 000-login-flow.md
+│   ├── 001-hardgoods-integration.md
+│   └── archive/       # Históricos
+├── src/
+│   ├── pages/         # Page Objects
+│   ├── helpers/       # Utilidades
+│   ├── data/          # Datos JSON
+│   └── routines/      # Flujos multi-página
+└── tests/             # Test specs
+```
+
+---
+
+**Última Actualización**: 2026-02-09  
+**Mantenedor**: QA Team  
+**Framework Version**: 1.0.0
 2. ✅ Error con credenciales inválidas (usuario y contraseña incorrectos)
 3. ✅ Error con usuario incorrecto (contraseña válida)
 4. ✅ Error con contraseña incorrecta (usuario válido)
