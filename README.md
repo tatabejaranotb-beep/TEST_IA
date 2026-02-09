@@ -30,8 +30,8 @@ npx playwright install chromium --with-deps
 Copy-Item .env.example .env
 notepad .env   # Editar con tus credenciales
 
-# 5. Ejecutar test de ejemplo (New PO)
-npx playwright test new-po-real.spec.ts --project=beta --headed
+# 5. Ejecutar test de ejemplo (Predeterminado: Alpha)
+npm test tests/webflowers-simple.spec.ts
 ```
 
 ---
@@ -45,13 +45,21 @@ npx playwright test new-po-real.spec.ts --project=beta --headed
 ---
 
 ## 🧪 Ejecutar Tests
+
+### 🎯 Ambiente Predeterminado: ALPHA
+
+**IMPORTANTE**: Todos los tests se ejecutan en **Alpha** por defecto. Solo ejecuta en Beta o Prod bajo solicitud explícita.
+
 ### Comandos Principales
 
 ```powershell
-# Ejecutar por ambiente
-npm run test:alpha        # Desarrollo
-npm run test:beta         # Staging (recomendado)
-npm run test:prod         # Producción
+# 🎯 COMANDO PREDETERMINADO (ejecuta en Alpha)
+npm test
+
+# Ejecutar por ambiente (si es necesario)
+npm run test:alpha        # Desarrollo (PREDETERMINADO)
+npm run test:beta         # Staging (solo bajo solicitud)
+npm run test:prod         # Producción (solo bajo solicitud)
 
 # Modos de visualización
 npm run test:headed       # Con navegador visible
@@ -70,17 +78,18 @@ npm run report            # Abrir último reporte HTML
 ### Test Específico: New Purchase Order (New PO)
 
 ```powershell
-# Modo normal (headless)
-npx playwright test new-po-real.spec.ts --project=beta
+# 🎯 PREDETERMINADO - Ejecuta en Alpha
+npm test new-po-real.spec.ts
 
 # Con navegador visible
-npx playwright test new-po-real.spec.ts --project=beta --headed
+npm test new-po-real.spec.ts -- --headed
 
 # Modo demo (lento, perfecto para presentaciones)
 npm run test:demo -- new-po-real.spec.ts
 
-# Debug interactivo
-npx playwright test new-po-real.spec.ts --project=beta --debug
+# Otros ambientes (solo bajo solicitud)
+npx playwright test new-po-real.spec.ts --project=beta --headed
+npx playwright test new-po-real.spec.ts --project=prod --headed
 ```
 
 **Flujo del Test** (9 pasos automatizados):

@@ -4,15 +4,18 @@
   "description": "Framework de automatización QA con Playwright + TypeScript",
   "main": "index.js",
   "scripts": {
+    "test": "playwright test --project=alpha",
     "test:alpha": "playwright test --project=alpha",
     "test:beta": "playwright test --project=beta",
     "test:prod": "playwright test --project=prod",
     "test:ui": "playwright test --ui",
     "test:debug": "playwright test --debug",
     "test:headed": "playwright test --headed",
-    "test:slow": "cross-env SLOW_MO=500 playwright test --project=alpha --headed",
-    "test:very-slow": "cross-env SLOW_MO=1000 playwright test --project=alpha --headed",
-    "test:demo": "cross-env SLOW_MO=800 playwright test --project=alpha --headed",
+    "test:slow": "cross-env SLOW_MO=500 playwright test tests/webflowers-complete.spec.ts --project=alpha --headed",
+    "test:very-slow": "cross-env SLOW_MO=1000 playwright test tests/webflowers-complete.spec.ts --project=alpha --headed",
+    "test:demo": "cross-env SLOW_MO=800 playwright test tests/webflowers-complete.spec.ts --project=alpha --headed",
+    "test:demo:beta": "cross-env SLOW_MO=800 playwright test tests/webflowers-complete.spec.ts --project=beta --headed",
+    "test:demo:simple": "cross-env SLOW_MO=800 playwright test tests/webflowers-simple.spec.ts --project=alpha --headed",
     "enhance:report": "node scripts/enhance-report.js",
     "report": "npm run enhance:report && playwright show-report",
     "test:beta:report": "npm run test:beta && npm run report",
@@ -34,12 +37,14 @@
   "license": "MIT",
   "devDependencies": {
     "@playwright/test": "^1.40.0",
+    "@types/mssql": "^9.1.9",
     "@types/node": "^20.0.0",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
     "cross-env": "^10.1.0",
     "dotenv": "^16.0.0",
     "eslint": "^8.50.0",
+    "mssql": "^11.0.1",
     "typescript": "^5.0.0"
   }
 }

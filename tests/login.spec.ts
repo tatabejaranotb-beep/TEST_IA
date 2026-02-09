@@ -17,11 +17,29 @@ test.describe('1.Login Flow - WebFlowers', () => {
     // Instanciar el Page Object
     loginPage = new LoginPage(page);
     
-    // Navegar a la página de login
+    // Navegar a la página de login (nueva sesión limpia)
     await loginPage.navigate('/');
+    
+    // Esperar que la página cargue completamente
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     
     // Captura inicial
     await loginPage.screenshot('01-login-page-loaded');
+  });
+  
+  /**
+   * Cleanup después de cada test
+   */
+  test.afterEach(async ({ page, context }) => {
+    // Cerrar todas las páginas/tabs abiertas
+    const pages = context.pages();
+    for (const p of pages) {
+      await p.close().catch(() => {});
+    }
+    
+    // Limpiar cookies y storage
+    await context.clearCookies().catch(() => {});
+    await context.clearPermissions().catch(() => {});
   });
   
   /**
