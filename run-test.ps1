@@ -5,12 +5,12 @@
 
 Write-Host "`n" -NoNewline
 Write-Host "=".PadRight(60, "=") -ForegroundColor Cyan
-Write-Host " 🚀 WEBFLOWERS NEW PO - BETA ENVIRONMENT" -ForegroundColor Cyan
+Write-Host " 🚀 WEBFLOWERS NEW PO - ALPHA ENVIRONMENT (PREDETERMINADO)" -ForegroundColor Cyan
 Write-Host "=".PadRight(60, "=") -ForegroundColor Cyan
 Write-Host ""
 
 # Variables
-$PROJECT = "beta"
+$PROJECT = "alpha"  # 🎯 AMBIENTE PREDETERMINADO
 $TEST_FILE = "tests/new-po.spec.ts"
 $REPORT_DIR = "playwright-report"
 
@@ -23,10 +23,10 @@ if (-not (Test-Path ".env")) {
 
 # Mostrar configuración
 Write-Host "📋 Configuración:" -ForegroundColor Green
-Write-Host "   • Proyecto: $PROJECT"
+Write-Host "   • Proyecto: $PROJECT (🎯 PREDETERMINADO)"
 Write-Host "   • Test: $TEST_FILE"
-Write-Host "   • URL: https://betambb.ghtcorptest.com/"
-Write-Host "   • Usuario: qaauto"
+Write-Host "   • URL: https://webflowersalphambb2.azurewebsites.net/"
+Write-Host "   • Usuario: qaauto (credenciales desde .env)"
 Write-Host ""
 
 # Preguntar modo de ejecución

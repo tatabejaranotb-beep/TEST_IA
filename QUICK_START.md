@@ -1,14 +1,34 @@
-# ⚡ Ejecución Rápida: Webflowers New PO (Beta)
+# ⚡ Ejecución Rápida: Webflowers New PO (Alpha - Predeterminado)
 
-## 🎯 Comando Rápido
+## 🎯 Comandos Rápidos
 
 ```bash
-# Windows PowerShell (Recomendado)
+# ⭐ COMANDO PREDETERMINADO (ejecuta en Alpha automáticamente)
+npm test
+
+# O específicamente
+npm run test:alpha
+
+# Windows PowerShell (script específico)
 .\run-test.ps1
 
-# O manualmente
-npx playwright test new-po.spec.ts --project=beta --headed
+# Comando manual con archivo específico
+npx playwright test tests/webflowers-simple.spec.ts --headed
+
+# Otros ambientes (si es necesario)
+npm run test:beta
+npm run test:prod
 ```
+
+---
+
+## 🌐 Ambientes Disponibles
+
+- **🎯 Alpha** (Predeterminado): webflowersalphambb2.azurewebsites.net
+- **Beta**: betambb.ghtcorptest.com  
+- **Prod**: URL de producción (definida en .env)
+
+**Nota:** Por defecto, todos los tests se ejecutan en **Alpha** a menos que se especifique otro ambiente.
 
 ---
 

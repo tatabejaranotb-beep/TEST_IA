@@ -6,16 +6,16 @@
 
 ## 🚦 Estado Actual del Framework
 
-**📅 Última Actualización:** *6 de febrero de 2026 - 09:00*  
-**🌍 Ambiente Activo:** `Beta (WebFlowers) - https://betambb.ghtcorptest.com/`  
-**🧪 Prueba en Curso:** `New PO Flow - ✅ Optimizado con Reintentos y Manejo Robusto de Spinners`  
-**⚙️ Configuración:** `✅ Completa + Traces Habilitadas`
+**📅 Última Actualización:** *7 de febrero de 2026 - Configuración Predeterminada Alpha*  
+**🌍 Ambiente Activo:** `🎯 Alpha (PREDETERMINADO) - https://webflowersalphambb2.azurewebsites.net/`  
+**🧪 Prueba en Curso:** `Webflowers PO Creation - ✅ IMPLEMENTACIÓN COMPLETA FUNCIONAL`  
+**⚙️ Configuración:** `✅ Alpha como ambiente predeterminado (npm test)`
 
 ### Estado del Proyecto
 
 - [x] Configuración inicial (playwright.config.ts, .env, tsconfig.json)
 - [x] Estructura de directorios creada
-- [x] Credenciales de ambientes configuradas
+- [x] Credenciales de ambientes configuradas (Alpha, Beta, Prod)
 - [x] Tests de login ejecutados exitosamente (5 passed: positivo + 4 negativos)
 - [x] Screenshots funcionando y visibles en HTML report
 - [x] Documentación de screenshots actualizada
@@ -25,6 +25,17 @@
 - [x] Manejo robusto de spinners (.working, .loading, .spinner)
 - [x] Traces completas habilitadas para debugging
 - [x] Ambiente Beta configurado y documentado
+- [x] ⭐ **Page Object LandedCostModal.ts creado**
+- [x] ⭐ **Test completo con Landed Cost (new-po-with-landed-cost.spec.ts)**
+- [x] ⭐ **Validaciones de negocio implementadas (Total Amount + Total Landed = Total Amount+Landed)**
+- [x] ⭐ **Validaciones de negocio implementadas (Total Amount consistency check)**
+- [x] ⭐ **Datos de Landed Cost agregados a new-po.data.json**
+- [x] ⭐ **Documentación completa: LANDED_COST_COMPLETE_GUIDE.md**
+- [x] ⭐ **Script PowerShell: run-landed-cost-test.ps1**
+- [x] ✅ **SELECTORES REALES implementados (basados en código Java Serenity)**
+- [x] 🎯 **tests/webflowers-simple.spec.ts implementado y validado (PO #314488 creado en Alpha)**
+- [x] 🎯 **ALPHA configurado como ambiente PREDETERMINADO (npm test ejecuta en Alpha)**
+
 
 ---
 
@@ -104,6 +115,18 @@
 | 2026-02-06 | `src/data/login.data.json` | Datos de prueba para login (casos positivos y negativos) | ✅ Exitoso | N/A |
 | 2026-02-06 | `tests/login.spec.ts` | Tests negativos agregados (4 tests de error) | ✅ 5 passed | Alpha |
 | 2026-02-06 | `src/pages/LoginPage.ts` | Selector de error mejorado | ✅ Exitoso | N/A |
+| 2026-02-07 | `tests/webflowers-simple.spec.ts` | Test funcional de creación de PO (6 pasos sin Landed Cost) | ✅ 1 passed (50.1s) - PO #314488 | Alpha |
+| 2026-02-07 | `package.json` | Agregado script "test" predeterminado para Alpha | ✅ Exitoso | N/A |
+| 2026-02-07 | `playwright.config.ts` | Comentarios indicando Alpha como ambiente principal | ✅ Exitoso | N/A |
+| 2026-02-07 | `QUICK_START.md` | Actualizado para reflejar Alpha como predeterminado | ✅ Exitoso | N/A |
+| 2026-02-07 | Configuración predeterminada | 🎯 **Alpha establecido como ambiente PREDETERMINADO** | ✅ `npm test` ahora ejecuta en Alpha | Alpha |
+| 2026-02-07 | `run-test.ps1` | Cambio de Beta a Alpha como predeterminado | ✅ Exitoso | Alpha |
+| 2026-02-07 | `run-newpo-test.ps1` | Cambio de Beta a Alpha como predeterminado | ✅ Exitoso | Alpha |
+| 2026-02-07 | `run-landed-cost-test.ps1` | Cambio de Beta a Alpha como predeterminado | ✅ Exitoso | Alpha |
+| 2026-02-07 | `README.md` | 🎯 Actualizado con Alpha como ambiente principal y políticas de ejecución | ✅ Exitoso | N/A |
+| 2026-02-07 | Política de Ambientes | ✅ **ESTABLECIDA: Alpha predeterminado, Beta/Prod solo bajo solicitud explícita** | ✅ Todos los scripts y documentación alineados | N/A |
+| 2026-02-07 | `tests/webflowers-complete.spec.ts` | ⭐ **IMPLEMENTACIÓN COMPLETA según especificaciones detalladas** | ✅ Creado | Alpha |
+| 2026-02-07 | Flujo Landed Cost | ✅ **Implementado flujo completo: btnLandedCost → selección → códigos → Summary (QA1/QA2) → validación decimal** | ✅ 8 pasos completos | Alpha |
 
 Creación completa del framework QA con test de login para WebFlowers.
 URL: https://webflowersalphambb2.azurewebsites.net
@@ -225,6 +248,166 @@ Pendiente: Extraer de reports después de ejecutar tests
 ## 🔗 Referencias Rápidas
 
 - **Ejecutar Tests**: `npx playwright test --project=<ambiente>`
+- **Ver Reporte**: `npx playwright show-report`
+- **Modo UI**: `npx playwright test --ui`
+- **Codegen (Selectores)**: `npx playwright codegen <url>`
+
+---
+
+## 📜 Historial de Cambios Recientes
+
+### ✅ 7 de Febrero de 2026 (ACTUALIZACIÓN) - Selectores Reales Implementados
+**Tipo:** Critical Update  
+**Descripción:** Actualización de LandedCostModal.ts con selectores REALES de Webflowers basados en código Java Serenity
+
+**Archivos Modificados:**
+- `src/pages/LandedCostModal.ts` - ✅ **SELECTORES REALES implementados**
+- `tests/new-po-with-landed-cost.spec.ts` - Actualizado para nuevo flujo
+- `src/data/new-po.data.json` - Estructura ajustada (productIndexes + codes)
+
+**Selectores REALES Implementados:**
+
+```typescript
+// Checkboxes productos (grilla principal)
+productCheckbox1: "(//div[@ref='eContainer']//input[@ref='eInput'])[1]"
+productCheckbox2: "(//div[@ref='eContainer']//input[@ref='eInput'])[2]"
+productCheckbox3: "(//div[@ref='eContainer']//input[@ref='eInput'])[3]"
+
+// Botón para abrir popup
+applyButton: "#btnAddlandedCostAll"
+
+// Campo de búsqueda de código
+codeSearchInput: "//input[@ng-model='filters.CodeOrDescription']"
+searchButton: "#btnQuickSearch"
+
+// Líneas de resultados en popup
+resultLine1: "(//div[@id='materialModallandeCostByLine']//div[@ref='eContainer']//div[@aria-label='Press SPACE to select this row.'])[1]"
+resultLine2: "[2]"
+resultLine3: "[3]"
+
+// Botón Apply en popup
+applyPopupButton: "#btnSavelandeCostByLine"
+
+// Botón Close
+closeButton: "//i[@class='ght-icons ght-icons-close float-r material-modal-close closmodal']"
+
+// Labels de totales
+totalAmountLabel: "(//label[@class='wf-label ml-1 font-weight-bold ng-binding'])[1]"
+totalLandedLabel: "[2]"
+totalAmountLandedLabel: "[3]"
+totalAmount2Label: "#lblPurchaseOrderAmount"
+```
+
+**Flujo Actualizado:**
+1. ✅ Seleccionar checkboxes de productos (BTN_CHECK_1/2/3)
+2. ✅ Abrir popup con `#btnAddlandedCostAll`
+3. ✅ Para cada producto:
+   - Buscar código (ej: "AIR", "OCEAN")
+   - Seleccionar línea de resultado
+   - Aplicar con `#btnSavelandeCostByLine`
+4. ✅ Cerrar popup
+5. ✅ Capturar 4 totales de pantalla principal
+6. ✅ Validar: Total Amount + Total Landed = Total Amount+Landed
+
+**Validaciones Habilitadas:**
+- ✅ `expect(result.validation.sumValid).toBeTruthy()` - ACTIVA
+- ✅ `expect(result.validation.consistencyValid).toBeTruthy()` - ACTIVA
+
+**Estado:** ✅ **LISTO PARA EJECUCIÓN EN BETA**
+
+**Comando de ejecución:**
+```bash
+.\run-landed-cost-test.ps1 beta -UI
+```
+
+---
+
+### ⭐ 7 de Febrero de 2026 - Implementación Landed Cost
+**Tipo:** Feature Major  
+**Descripción:** Implementación completa del flujo de Landed Cost con validaciones de negocio
+
+**Archivos Creados:**
+- `src/pages/LandedCostModal.ts` - Page Object para modal de Landed Cost (290+ líneas)
+- `tests/new-po-with-landed-cost.spec.ts` - Test E2E completo con 10 pasos (450+ líneas)
+- `docs/LANDED_COST_COMPLETE_GUIDE.md` - Documentación exhaustiva (600+ líneas)
+- `run-landed-cost-test.ps1` - Script PowerShell para ejecución facilitada
+
+**Archivos Modificados:**
+- `src/data/new-po.data.json` - Agregado nodo `landedCost` con códigos por ambiente
+
+**Funcionalidades Implementadas:**
+1. ✅ Apertura de ventana/modal Landed Cost
+2. ✅ Búsqueda de productos por nombre
+3. ✅ Asignación de códigos por producto (índice)
+4. ✅ Captura de 4 totales: Total Landed, Landed Cost, Total Amount+Landed, Amount+Landed
+5. ✅ Validación de negocio 1: Total Landed vs Landed Cost (tolerancia 0.1)
+6. ✅ Validación de negocio 2: Total Amount+Landed vs Amount+Landed (tolerancia 0.1)
+7. ✅ Método `processLandedCostFlow()` para flujo completo automatizado
+8. ✅ Manejo robusto de errores con fallback
+
+**Validaciones de Negocio:**
+```typescript
+// Validación 1: Total Landed ≈ Landed Cost (precisión 1 decimal)
+validateTotalLandedVsLandedCost(totals) {
+  const tolerance = 0.1;
+  const difference = Math.abs(totals.totalLanded - totals.landedCost);
+  return difference <= tolerance;
+}
+
+// Validación 2: Total Amount+Landed ≈ Amount+Landed (precisión 1 decimal)
+validateTotalAmountLandedVsAmountLanded(totals) {
+  const tolerance = 0.1;
+  const difference = Math.abs(totals.totalAmountLanded - totals.amountLanded);
+  return difference <= tolerance;
+}
+```
+
+**Telemetría Agregada:**
+- ⏱️ Medición de tiempo del bloque Landed Cost (esperado ~15s)
+- 📸 Screenshot `10_Landed_Cost_Processed` o `10_Landed_Cost_ERROR`
+- 📋 6 anotaciones adicionales en reporte (totales + validaciones)
+- 🎯 Logging detallado con emojis para cada operación
+
+**⚠️ IMPORTANTE - Acción Requerida:**
+Los selectores en `LandedCostModal.ts` son **GENÉRICOS** y deben actualizarse con IDs reales:
+```typescript
+// GENÉRICO (actual):
+this.landedCostButton = this.centerFrame.locator('button:has-text("Landed Cost"), #btnLandedCost').first();
+
+// REAL (a implementar con Playwright Inspector):
+this.landedCostButton = this.centerFrame.locator('#btnActualLandedCostID');
+```
+
+**Comando para identificar selectores reales:**
+```bash
+npx playwright codegen https://betambb.ghtcorptest.com/
+```
+
+**Ejecución:**
+```bash
+# Con script PowerShell
+.\run-landed-cost-test.ps1 beta
+
+# Con Playwright directo
+npx playwright test new-po-with-landed-cost.spec.ts --project=beta --ui
+```
+
+**Impacto:** Test E2E ahora cubre flujo completo de Purchase Order incluyendo costos de desembarque y validaciones financieras críticas.
+
+---
+
+### 6 de Febrero de 2026 - Optimización New PO Flow
+**Tipo:** Enhancement  
+**Descripción:** Mejora de resiliencia con reintentos y manejo robusto de spinners
+
+**Cambios:**
+- Reintentos automáticos para clicks (hasta 2 intentos)
+- Espera inteligente de spinners (.working, .loading, .spinner)
+- Traces completas habilitadas para debugging
+- Capturas de pantalla en todos los pasos críticos
+
+---
+
 - **Ver Reporte**: `npx playwright show-report`
 - **Modo UI**: `npx playwright test --ui`
 - **Debug**: `npx playwright test --debug`

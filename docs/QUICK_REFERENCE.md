@@ -22,8 +22,11 @@ npm run test:ui
 ## 🐢 Modo Lento (Slow Mode)
 
 ```bash
-# Modo demo (perfecto para mostrar)
+# Modo demo en Alpha (por defecto, perfecto para mostrar)
 npm run test:demo
+
+# Modo demo en Beta (solo bajo solicitud explícita)
+npm run test:demo:beta
 
 # Modo lento (500ms entre acciones)
 npm run test:slow
@@ -63,15 +66,26 @@ SLOW_MO=800 npx playwright test login.spec.ts --project=alpha --headed
 ## 🌍 Por Ambiente
 
 ```bash
-# Alpha (desarrollo)
+# Alpha (desarrollo - por defecto)
 npm run test:alpha
 
-# Beta (staging)
+# Beta (staging - solo bajo solicitud)
 npm run test:beta
 
 # Prod (producción)
 npm run test:prod
 ```
+
+**Modo Demo por Ambiente:**
+```bash
+# Demo en Alpha (por defecto - 800ms slow motion)
+npm run test:demo
+
+# Demo en Beta (solo bajo solicitud explícita - 800ms slow motion)
+npm run test:demo:beta
+```
+
+> **💡 Nota**: Alpha es el ambiente por defecto. Beta solo se usa cuando se solicita explícitamente.
 
 ---
 
@@ -122,10 +136,17 @@ npm run install:browsers
 
 ## 💡 Combinaciones Útiles
 
-### Demo para Cliente
+### Demo para Cliente (Alpha)
 ```bash
 npm run test:demo
-# Tests lentos (800ms) con interfaz visible
+# Tests lentos (800ms) con interfaz visible en Alpha
+```
+
+### Demo para Cliente (Beta - bajo solicitud)
+```bash
+npm run test:demo:beta
+# Tests lentos (800ms) con interfaz visible en Beta
+# Incluye SQL setup automático para Landed Cost
 ```
 
 ### Debug de Fallo
@@ -190,6 +211,48 @@ npm run test:ui
 ```bash
 npx playwright test login.spec.ts --project=alpha && npm run report
 ```
+
+---
+
+## 🌹 Webflowers - New PO con Landed Cost
+
+### Ejecución en Alpha (Por Defecto)
+```bash
+# Demo mode - perfecto para mostrar el flujo completo
+npm run test:demo
+
+# SQL setup se ejecuta AUTOMÁTICAMENTE
+# Incluye: Login → PO → QuickFill → Landed Cost → Validaciones
+```
+
+### Ejecución en Beta (Solo bajo solicitud explícita)
+```bash
+# Demo mode en Beta
+npm run test:demo:beta
+
+# SQL setup se ejecuta AUTOMÁTICAMENTE
+# Activa Margin Phase 1 antes de ejecutar el test
+```
+
+### Setup SQL Manual (Solo si falla el automático)
+```bash
+# Alpha
+npx ts-node scripts/setup-alpha-db.ts
+
+# Beta
+npx ts-node scripts/setup-beta-db.ts
+```
+
+### Ver Reporte con Screenshots
+```bash
+# Después de ejecutar el test
+npx playwright show-report
+
+# Si puerto 9323 está ocupado
+npx playwright show-report --port=9329
+```
+
+**📚 Ver guía completa**: [docs/WEBFLOWERS_BETA_SETUP.md](WEBFLOWERS_BETA_SETUP.md)
 
 ---
 

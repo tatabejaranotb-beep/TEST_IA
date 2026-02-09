@@ -21,11 +21,11 @@
 
 .EXAMPLE
     .\run-newpo-test.ps1
-    Ejecuta el test en Beta con navegador visible
+    Ejecuta el test en Alpha (predeterminado) con navegador visible
 
 .EXAMPLE
-    .\run-newpo-test.ps1 -Environment alpha -SlowMo 500
-    Ejecuta en Alpha con delay de 500ms entre acciones
+    .\run-newpo-test.ps1 -Environment beta -SlowMo 500
+    Ejecuta en Beta con delay de 500ms entre acciones
 
 .EXAMPLE
     .\run-newpo-test.ps1 -Debug
@@ -35,7 +35,7 @@
 param(
     [Parameter(Mandatory=$false)]
     [ValidateSet('alpha', 'beta', 'prod')]
-    [string]$Environment = 'beta',
+    [string]$Environment = 'alpha',  # 🎯 PREDETERMINADO
 
     [Parameter(Mandatory=$false)]
     [bool]$Headed = $true,

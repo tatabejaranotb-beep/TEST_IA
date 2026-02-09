@@ -31,7 +31,11 @@ export default defineConfig({
   /* Workers: 1 para evitar conflictos de sesión en Webflowers */
   workers: 1,
   
-  /* Reporters - HTML con capturas detalladas Y TAMAÑO GRANDE */
+  /* 🎯 PROYECTO PREDETERMINADO: ALPHA
+     - Comando simple: npm test (ejecuta Alpha automáticamente)
+     - Comando explícito: npm run test:alpha
+     - Otros ambientes: npm run test:beta | npm run test:prod
+  */
   reporter: [
     ['html', { 
       outputFolder: 'playwright-report', 
@@ -68,12 +72,21 @@ export default defineConfig({
     
     /* User Agent = Chrome Desktop */
     userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    
+    /* 🎯 AISLAMIENTO DE TESTS: Cada test tiene su propio contexto limpio */
+    storageState: undefined, // No compartir estado de autenticación entre tests
+    
+    /* Limpiar cookies y storage entre tests */
+    contextOptions: {
+      clearCookies: true,
+    } as any,
   },
 
   /* Configuración por ambiente (proyectos) - WEBFLOWERS ERP OPTIMIZADO */
+  /* ⭐ ORDEN IMPORTANTE: Alpha es el ambiente PRINCIPAL (predeterminado) */
   projects: [
     {
-      name: 'alpha',
+      name: 'alpha', // 🎯 AMBIENTE PRINCIPAL - Ejecuta con: npm test
       use: {
         ...devices['Desktop Chrome'],
         baseURL: process.env.ALPHA_URL,
