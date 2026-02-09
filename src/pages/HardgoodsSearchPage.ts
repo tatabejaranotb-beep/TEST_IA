@@ -46,8 +46,7 @@ export class HardgoodsSearchPage extends BasePage {
    * El contenido se carga en Frame 3 (ContentFrame)
    */
   async navigateFromMenu() {
-    // Esperar que los frames carguen
-    await this.page.waitForLoadState('networkidle', { timeout: 30000 });
+    console.log('🧭 Iniciando navegación: Hardgoods -> Search');
     
     // Buscar el frame del menú por NAME (Frame 2: left_page1 / MenuHtml5.aspx)
     const menuFrame = this.page.frames().find(f => f.name() === 'left_page1');
@@ -58,22 +57,29 @@ export class HardgoodsSearchPage extends BasePage {
     
     console.log(`✅ Frame de menú encontrado: ${menuFrame.url()}`);
     
-    // Click en link "Search" en la sección Hardgoods
-    // href="../Hardgoods/NewSearchHardgoods.aspx"
-    // ESTRATEGIA: El menú usa JavaScript para navegación, necesitamos invocar el click programáticamente
+    // Esperar a que el menú esté listo
+    await this.wait(2000);
+    await this.waitForLoadingComplete();
     
-    // Buscar el link Search directamente y hacer click programático
-    const searchLink = menuFrame.locator('a[href*="NewSearchHardgoods.aspx"]');
+    // Paso 1: Click en Hardgoods (módulo principal)
+    // NOTA: Usar evaluate porque el elemento puede no ser visible en el DOM
+    console.log('  ▶️  Haciendo clic en Hardgoods...');
+    const hardgoodsMenu = menuFrame.locator('xpath=(//div[contains(text(), "Hardgoods")])[2]');
+    await hardgoodsMenu.evaluate((el: HTMLElement) => el.click());
+    await this.wait(1500);
+    await this.waitForLoadingComplete();
     
-    // Usar evaluate para ejecutar el click como si fuera un usuario
-    await searchLink.evaluate((element: HTMLAnchorElement) => {
-      element.click();
-    });
-    console.log(`✅ Click ejecutado en link Search de Hardgoods`);
+    // Paso 2: Click en Search
+    console.log('  ▶️  Haciendo clic en Search...');
+    const searchMenu = menuFrame.locator('a[href*="NewSearchHardgoods.aspx"]').first();
+    await searchMenu.evaluate((el: HTMLElement) => el.click());
+    await this.wait(2000);
+    await this.waitForLoadingComplete();
     
-    // Esperar que la página de búsqueda cargue
-    await this.page.waitForLoadState('networkidle', { timeout: 30000 });
-    await this.page.waitForTimeout(2000); // Dar tiempo a Angular para renderizar
+    console.log('✅ Navegación completada');
+    
+    // Esperar que el frame 'main' cargue con el formulario de búsqueda
+    await this.wait(2000);
     
     // Buscar el frame de contenido por NAME (más confiable que URL)
     const contentFrame = this.page.frames().find(f => f.name() === 'main');
