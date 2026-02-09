@@ -7,7 +7,7 @@ import loginData from '../src/data/login.data.json';
 /**
  * Suite de pruebas para el flujo de Login
  */
-test.describe('Login Flow - WebFlowers Alpha', () => {
+test.describe('1.Login Flow - WebFlowers', () => {
   let loginPage: LoginPage;
   
   /**
@@ -51,8 +51,9 @@ test.describe('Login Flow - WebFlowers Alpha', () => {
     });
     
     await test.step('Verificar login exitoso', async () => {
-      // Esperar que la navegación complete
-      await loginPage.waitForNetworkIdle();
+      // Esperar a que la URL cambie (indicador de navegación exitosa)
+      // Usamos waitForFunction para esperar que la URL no contenga '/login'
+      await page.waitForFunction(() => !window.location.href.includes('/login'), { timeout: 10000 });
       
       // Captura después del login
       await loginPage.screenshot('03-after-login');
