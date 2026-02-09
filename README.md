@@ -1,169 +1,337 @@
 # 🧪 QA Automation Framework - Playwright + TypeScript
 
-Framework de automatización de pruebas para WebFlowers usando Playwright y TypeScript.
+> Framework de automatización end-to-end para **Webflowers ERP** usando Playwright y TypeScript con arquitectura Page Object Model (POM)
 
-## 📋 Requisitos Previos
+[![Playwright](https://img.shields.io/badge/Playwright-1.40+-green.svg)](https://playwright.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-blue.svg)](https://www.typescriptlang.org/)
+[![Node](https://img.shields.io/badge/Node.js-18+-green.svg)](https://nodejs.org/)
 
-- Node.js 18+ 
-- npm o yarn
-- Git
+---
 
-## 🚀 Instalación
+## 🚀 Quick Start
 
-### 1. Clonar el repositorio
-```bash
-git clone <repository-url>
-cd QA
-```
+### ¿Primera vez usando el framework?
+👉 **Lee la guía completa**: [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
 
-### 2. Instalar dependencias
-```bash
+### Instalación Rápida
+
+```powershell
+# 1. Clonar repositorio
+git clone <repository-url> DemoQA-playwright
+cd DemoQA-playwright
+
+# 2. Instalar dependencias
 npm install
+
+# 3. Instalar navegadores
+npx playwright install chromium --with-deps
+
+# 4. Configurar credenciales
+Copy-Item .env.example .env
+notepad .env   # Editar con tus credenciales
+
+# 5. Ejecutar test de ejemplo (New PO)
+npx playwright test new-po-real.spec.ts --project=beta --headed
 ```
 
-### 3. Instalar navegadores de Playwright
-```bash
-npx playwright install --with-deps
-```
+---
 
-### 4. Configurar variables de entorno
-```bash
-# Copiar el archivo de ejemplo
-cp .env.example .env
+## 📋 Pre-requisitos
 
-# Editar .env con tus credenciales reales
-nano .env
-```
+- **Node.js** v18+ ([descargar](https://nodejs.org/))
+- **Git** ([descargar](https://git-scm.com/))
+- **Windows 10/11** o **macOS** o **Linux**
 
-## 🧪 Ejecutar Pruebas
+---
 
+## 🧪 Ejecutar Tests
 ### Comandos Principales
 
-```bash
-# Ejecutar todas las pruebas en ambiente Alpha
-npm run test:alpha
+```powershell
+# Ejecutar por ambiente
+npm run test:alpha        # Desarrollo
+npm run test:beta         # Staging (recomendado)
+npm run test:prod         # Producción
 
-# Ejecutar en modo UI (interactivo)
-npm run test:ui
+# Modos de visualización
+npm run test:headed       # Con navegador visible
+npm run test:ui           # Interfaz interactiva
+npm run test:debug        # Debug paso a paso
 
-# Ejecutar en modo headed (ver navegador)
-npm run test:headed
+# Modos lentos (para demos)
+npm run test:demo         # 800ms entre acciones
+npm run test:slow         # 500ms entre acciones
+npm run test:very-slow    # 1000ms entre acciones
 
-# Ejecutar con debug (paso a paso)
-npm run test:debug
-
-# Modo lento para demos y observación
-npm run test:demo          # 800ms entre acciones
-npm run test:slow          # 500ms entre acciones
-npm run test:very-slow     # 1000ms entre acciones
-
-# Ver reporte HTML de última ejecución
-npm run report
-
-# Generar selectores con codegen
-npm run codegen https://webflowersalphambb2.azurewebsites.net
+# Ver reportes
+npm run report            # Abrir último reporte HTML
 ```
 
-📚 **Ver más opciones**: [docs/QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) | [docs/SLOW_MODE.md](docs/SLOW_MODE.md)
+### Test Específico: New Purchase Order (New PO)
 
-### Ejecutar Tests Específicos
+```powershell
+# Modo normal (headless)
+npx playwright test new-po-real.spec.ts --project=beta
 
-```bash
-# Un solo test file
-npx playwright test login.spec.ts --project=alpha
+# Con navegador visible
+npx playwright test new-po-real.spec.ts --project=beta --headed
 
-# Un solo test específico
-npx playwright test login.spec.ts:10 --project=alpha
+# Modo demo (lento, perfecto para presentaciones)
+npm run test:demo -- new-po-real.spec.ts
 
-# Tests que coincidan con un patrón
-npx playwright test --grep "login" --project=alpha
+# Debug interactivo
+npx playwright test new-po-real.spec.ts --project=beta --debug
 ```
+
+**Flujo del Test** (9 pasos automatizados):
+1. Login → Autenticación
+2. Navegación → Procurement → Products → New PO
+3. Cabecera → Vendor + Carrier + Due Date
+4. QuickSearch → Buscar "Rose"
+5. Selección → 2 productos específicos
+6. Agregar → Productos al grid
+7. QuickFill → Customer, Boxes, Cost
+8. Guardar → Purchase Order
+9. Capturar → Número de PO
+
+⏱️ **Tiempo**: ~55 segundos | 📸 **Screenshots**: 9 puntos críticos | 📊 **Métricas**: Performance por paso
+
+---
 
 ## 📁 Estructura del Proyecto
 
 ```
-QA/
-├── .github/
-│   └── copilot-instructions.md    # Instrucciones para IA
+DemoQA-playwright/
+├── .env                           # ❌ Credenciales (NO commitear)
+├── .env.example                   # ✅ Template de configuración
+├── playwright.config.ts           # Configuración multi-ambiente
+├── package.json                   # Scripts npm
 ├── docs/
-│   ├── ARCHITECTURE.md            # Arquitectura del framework
-│   ├── STANDARDS.md               # Estándares de código
-│   ├── EXECUTION_LOG.md           # Log de ejecución
-│   ├── SCREENSHOTS_GUIDE.md       # Guía de capturas de pantalla
-│   ├── SLOW_MODE.md               # Guía de modo lento
-│   ├── QUICK_REFERENCE.md         # Referencia rápida de comandos
-│   └── PROPUESTAS_MEJORA.md       # Análisis de mejoras
+│   ├── GETTING_STARTED.md        # ⭐ Guía de inicio
+│   ├── QUICK_REFERENCE.md        # Comandos rápidos
+│   ├── ARCHITECTURE.md           # Arquitectura detallada
+│   ├── STANDARDS.md              # Estándares de código
+│   ├── EXECUTION_LOG.md          # Historial de cambios
+│   └── SLOW_MODE.md              # Guía de modo lento
 ├── src/
-│   ├── pages/                     # Page Objects
-│   │   ├── BasePage.ts
-│   │   └── LoginPage.ts
-│   ├── helpers/                   # Utilidades
-│   │   ├── auth.ts
-│   │   └── metrics.ts
-│   ├── routines/                  # Flujos multi-página
-│   └── data/                      # Datos de prueba (JSON)
-│       └── login.data.json        # Datos de login (válidos e inválidos)
-├── tests/
-│   ├── setup/                     # Setup global
-│   └── login.spec.ts              # 5 tests: 1 positivo + 4 negativos
-├── .env                           # Variables de entorno (NO commitear)
-├── .env.example                   # Template de variables
-├── playwright.config.ts           # Configuración de Playwright
-```
-├── package.json
-└── tsconfig.json
+│   ├── pages/                    # Page Object Model (POM)
+│   │   ├── BasePage.ts           # Clase base compartida
+│   │   ├── LoginPage.ts          # Login
+│   │   ├── NewPOPage.ts          # ⭐ New Purchase Order
+│   │   ├── ProductSearchModal.ts # QuickSearch modal
+│   │   └── QuickFillModal.ts     # QuickFill modal
+│   └── helpers/
+│       ├── auth.ts               # Gestión de credenciales
+│       └── metrics.ts            # Telemetría y performance
+└── tests/
+    ├── login.spec.ts             # Test de login
+    └── new-po-real.spec.ts       # ⭐ Test E2E New PO
 ```
 
-## 🏗️ Arquitectura
+---
 
-Este framework sigue el patrón **Page Object Model (POM)** con separación estricta de:
+## 🏗️ Arquitectura del Framework
 
-- **Configuración** (.env): URLs, credenciales
-- **Datos** (JSON): Datos de prueba
-- **Código** (TS): Lógica de automatización
+### Principios Fundamentales
 
-Ver [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) para más detalles.
+✅ **Agnóstico al Ambiente**: Un test funciona en Alpha, Beta y Prod sin cambiar código
+✅ **Page Object Model**: Separación clara entre lógica de página y tests
+✅ **Zero Hardcoding**: URLs, credenciales y datos de prueba externalizados
+✅ **Selectores Semánticos**: Prioridad a `getByRole`, `getByLabel` sobre CSS/XPath
+✅ **Auto-Waiting**: Web-first assertions sin esperas arbitrarias
+
+### Separación de Responsabilidades
+
+```
+📁 .env              → URLs, credenciales (NO commitear)
+📁 src/data/*.json   → Datos de prueba (SÍ commitear)
+📁 src/pages/*.ts    → Page Objects (lógica de interacción)
+📁 tests/*.spec.ts   → Tests (flujos de negocio)
+```
+
+**Más detalles**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+
+---
+
+## ✨ Características Principales
+
+### 🌍 Multi-Ambiente
+- 3 ambientes configurables (Alpha, Beta, Prod)
+- Cambio de ambiente con un solo parámetro: `--project=beta`
+- Variables de entorno centralizadas en `.env`
+
+### 📸 Telemetría y Reportes
+- Screenshots automáticos en pasos críticos
+- Métricas de performance por paso (`console.time/timeEnd`)
+- Reportes HTML interactivos con logs, screenshots y traces
+- Captura automática de errores con contexto de página
+
+### 🔍 Debugging Avanzado
+- Modo UI interactivo: `npm run test:ui`
+- Modo debug paso a paso: `--debug`
+- Slow motion configurable: `SLOW_MO=800`
+- Trace viewer para análisis post-mortem
+
+### 🎯 Mantenibilidad
+- Selectores resilientes con estrategia de fallback
+- Manejo automático de loaders/spinners
+- Gestión inteligente de iframes (Webflowers ERP)
+- Retry logic para elementos dinámicos
+
+---
+
+## 🎯 Ambientes Soportados
+
+| Ambiente | Uso | Variable | Comando |
+|----------|-----|----------|---------|
+| **Alpha** | Desarrollo | `ALPHA_*` | `npm run test:alpha` |
+| **Beta** | Staging (recomendado) | `BETA_*` | `npm run test:beta` |
+| **Prod** | Producción | `PROD_*` | `npm run test:prod` |
+
+**Configuración**: Editar `.env` con las credenciales correspondientes a cada ambiente.
+
+---
 
 ## 📚 Documentación
 
-- [ARCHITECTURE.md](docs/ARCHITECTURE.md) - Arquitectura detallada del framework
-- [STANDARDS.md](docs/STANDARDS.md) - Estándares de código y mejores prácticas
-- [EXECUTION_LOG.md](docs/EXECUTION_LOG.md) - Log de ejecución y estado actual
-- [SCREENSHOTS_GUIDE.md](docs/SCREENSHOTS_GUIDE.md) - Guía completa de capturas de pantalla
-- [SLOW_MODE.md](docs/SLOW_MODE.md) - Cómo usar el modo lento para demos
-- [QUICK_REFERENCE.md](docs/QUICK_REFERENCE.md) - Referencia rápida de comandos
+### Guías Principales
+- 🚀 [**GETTING_STARTED.md**](docs/GETTING_STARTED.md) - **¡Empieza aquí!**
+- ⚡ [**QUICK_REFERENCE.md**](docs/QUICK_REFERENCE.md) - Comandos rápidos
+- 🏗️ [**ARCHITECTURE.md**](docs/ARCHITECTURE.md) - Arquitectura detallada
+- 📏 [**STANDARDS.md**](docs/STANDARDS.md) - Estándares de código
+
+### Guías Especializadas
+- 🐢 [**SLOW_MODE.md**](docs/SLOW_MODE.md) - Modo lento para demos
+- 📸 [**SCREENSHOTS_GUIDE.md**](docs/SCREENSHOTS_GUIDE.md) - Capturas de pantalla
+- 📋 [**EXECUTION_LOG.md**](docs/EXECUTION_LOG.md) - Historial de ejecución
+
+### Recursos Externos
 - [Playwright Docs](https://playwright.dev/docs/intro) - Documentación oficial
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/) - Guía TypeScript
 
-## 🧪 Tests Actuales
+---
 
-### Login Flow (5 tests) ✅
-1. ✅ **Login exitoso** - Credenciales válidas, redirección a dashboard
-2. ✅ **Error credenciales inválidas** - Usuario y contraseña incorrectos
-3. ✅ **Error usuario incorrecto** - Usuario no existe (contraseña válida)
-4. ✅ **Error contraseña incorrecta** - Usuario válido con contraseña errónea
-5. ✅ **Error campos vacíos** - Sin credenciales
+## 🛠️ Utilidades Adicionales
 
-Todos los casos de error validan el mensaje: `"Invalid Log Info. Please Try Again"`
+```powershell
+# Verificar código
+npm run lint              # ESLint
+npm run type-check        # TypeScript compiler
 
-**Datos de prueba**: [src/data/login.data.json](src/data/login.data.json)
+# Generar selectores
+npm run codegen           # Abre codegen en URL configurada
 
-## 🎯 Ambientes
+# Instalar/actualizar navegadores
+npm run install:browsers  # Chromium, Firefox, WebKit
+```
 
-El framework soporta 3 ambientes:
+---
 
-- **Alpha** (Desarrollo): `npm run test:alpha`
-- **Beta** (Staging): `npm run test:beta`
-- **Prod** (Producción): `npm run test:prod`
+## 🤝 Contribuir al Framework
 
-## 🤝 Contribuir
+### Antes de Crear Tests:
+1. ✅ Leer [docs/STANDARDS.md](docs/STANDARDS.md) (selectores, assertions, naming)
+2. ✅ Revisar Page Objects existentes en `src/pages/`
+3. ✅ Verificar si el flujo ya existe en `tests/`
 
-1. Antes de crear un test, leer [docs/STANDARDS.md](docs/STANDARDS.md)
-2. Seguir las convenciones de nombrado
-3. Actualizar [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md)
-4. Ejecutar lint: `npm run lint`
-5. Ejecutar type-check: `npm run type-check`
+### Workflow de Desarrollo:
+```powershell
+# 1. Crear Page Object (si no existe)
+# src/pages/MiNuevaPagina.ts
 
-## 🐛 Troubleshooting
+# 2. Crear test
+# tests/mi-nuevo-test.spec.ts
+
+# 3. Ejecutar localmente
+npx playwright test mi-nuevo-test.spec.ts --project=beta --headed
+
+# 4. Validar código
+npm run lint && npm run type-check
+
+# 5. Actualizar documentación
+# docs/EXECUTION_LOG.md
+```
+
+### Convenciones:
+- **Selectores**: `getByRole` > `getByLabel` > `getByPlaceholder` > `getByTestId`
+- **Assertions**: Web-first (`toBeVisible`, `toHaveText`, `toHaveValue`)
+- **Naming**: `camelCase` para métodos, `PascalCase` para clases
+- **Screenshots**: Siempre usar `test.info().attach()` para que aparezcan en reportes
+
+---
+
+## ❓ FAQ / Troubleshooting
+
+### ¿Por qué se ejecuta en Beta por defecto?
+Beta es el ambiente más estable para pruebas automatizadas. Alpha puede tener cambios frecuentes.
+
+### ¿Puedo ejecutar tests en paralelo?
+No recomendado para Webflowers ERP (conflictos de datos). Usar `--workers=1`.
+
+### ¿Cómo debuggear un test que falla?
+```powershell
+# Opción 1: Modo debug interactivo
+npx playwright test mi-test.spec.ts --debug
+
+# Opción 2: Modo lento + headed
+cross-env SLOW_MO=1000 npx playwright test mi-test.spec.ts --headed
+
+# Opción 3: Ver trace del último run
+npx playwright show-trace test-results/.../trace.zip
+```
+
+### ¿Cómo aumentar timeouts?
+```powershell
+# Global (180 segundos)
+npx playwright test --timeout=180000
+
+# O editar playwright.config.ts:
+timeout: 180 * 1000,
+```
+
+### Error: "Puerto del reporte ocupado (EADDRINUSE)"
+```powershell
+# Cerrar navegador con reporte anterior, o usar puerto diferente:
+npx playwright show-report --port=9324
+```
+
+**Más problemas comunes**: [docs/GETTING_STARTED.md#troubleshooting](docs/GETTING_STARTED.md#-troubleshooting-común)
+
+---
+
+## 📊 Métricas del Framework
+
+- ⚡ **Tests ejecutados**: 1 automatizado completo (New PO E2E)
+- ⏱️ **Tiempo promedio**: ~55 segundos por test
+- 📸 **Screenshots**: 9 por ejecución
+- 🎯 **Cobertura**: Login, Navigation, Form Filling, Modal Interaction, Data Capture
+
+---
+
+## 📝 Licencia
+
+MIT License - Ver [LICENSE](LICENSE) para más detalles.
+
+---
+
+## 🆘 Soporte
+
+### ¿Necesitas ayuda?
+1. 📖 Revisar [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
+2. 🔍 Buscar en [docs/EXECUTION_LOG.md](docs/EXECUTION_LOG.md) por problemas similares
+3. 💬 Contactar al equipo de QA Automation
+
+### Reportar Bugs
+- 📸 Incluir screenshot del error
+- 📋 Adjuntar logs completos
+- 🌍 Especificar ambiente (Alpha/Beta/Prod)
+- 💻 Versión de Node.js, Playwright, OS
+
+---
+
+**¡Framework listo para usar!** 🚀
+
+*Última actualización: Febrero 6, 2026*## 🐛 Troubleshooting
 
 ### Error: Credenciales faltantes
 ```

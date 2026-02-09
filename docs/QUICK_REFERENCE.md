@@ -32,7 +32,10 @@ npm run test:slow
 npm run test:very-slow
 
 # Personalizado
-SLOW_MO=600 npx playwright test --project=alpha --headed
+cross-env SLOW_MO=600 npx playwright test --project=alpha --headed
+
+# Windows PowerShell (alternativa sin cross-env)
+$env:SLOW_MO=600; npx playwright test --project=alpha --headed
 ```
 
 📚 **Ver guía completa**: [docs/SLOW_MODE.md](SLOW_MODE.md)
@@ -82,7 +85,7 @@ npm run test:debug
 npx playwright test login.spec.ts --debug
 
 # Con slow mode
-SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
+cross-env SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
 ```
 
 ---
@@ -127,13 +130,13 @@ npm run test:demo
 
 ### Debug de Fallo
 ```bash
-SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
+cross-env SLOW_MO=1000 npx playwright test login.spec.ts --debug --project=alpha
 # Modo debug + lento para analizar problema
 ```
 
 ### Test con Video
 ```bash
-SLOW_MO=800 npx playwright test --project=alpha --headed --video=on
+cross-env SLOW_MO=800 npx playwright test --project=alpha --headed --video=on
 # Graba video con pausas visibles
 ```
 
@@ -148,17 +151,20 @@ npx playwright test login.spec.ts --project=alpha --repeat-each=3
 ## 📝 Variables de Entorno Útiles
 
 ```bash
-# Control de velocidad
-SLOW_MO=500 npx playwright test --headed
+# Control de velocidad (cross-platform con cross-env)
+cross-env SLOW_MO=500 npx playwright test --headed
+
+# Windows PowerShell (alternativa)
+$env:SLOW_MO=500; npx playwright test --headed
 
 # Ambiente específico (se lee automáticamente del .env)
-PROJECT_NAME=alpha npx playwright test
+cross-env PROJECT_NAME=alpha npx playwright test
 
 # Headless explícito
-HEADLESS=true npx playwright test --project=alpha
+cross-env HEADLESS=true npx playwright test --project=alpha
 
 # Timeout personalizado
-PWTEST_TIMEOUT=60000 npx playwright test
+cross-env PWTEST_TIMEOUT=60000 npx playwright test
 ```
 
 ---
@@ -167,7 +173,7 @@ PWTEST_TIMEOUT=60000 npx playwright test
 
 ### Ejecutar Login en Modo Demo
 ```bash
-SLOW_MO=800 npx playwright test login.spec.ts --project=alpha --headed
+cross-env SLOW_MO=800 npx playwright test login.spec.ts --project=alpha --headed
 ```
 
 ### Ver Todos los Tests en Alpha

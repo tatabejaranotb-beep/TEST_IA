@@ -6,10 +6,10 @@
 
 ## 🚦 Estado Actual del Framework
 
-**📅 Última Actualización:** *9 de febrero de 2026*  
-**🌍 Ambiente Activo:** `Alpha (WebFlowers)`  
-**📦 Framework Version:** `1.0.0`  
-**⚙️ Configuración:** `✅ Completa`
+**📅 Última Actualización:** *6 de febrero de 2026 - 09:00*  
+**🌍 Ambiente Activo:** `Beta (WebFlowers) - https://betambb.ghtcorptest.com/`  
+**🧪 Prueba en Curso:** `New PO Flow - ✅ Optimizado con Reintentos y Manejo Robusto de Spinners`  
+**⚙️ Configuración:** `✅ Completa + Traces Habilitadas`
 
 ### ✅ Estado Global del Proyecto
 
@@ -17,12 +17,15 @@
 - [x] Estructura de directorios creada
 - [x] Sistema de documentación reorganizado (docs/ vs output/)
 - [x] Credenciales de ambientes configuradas
-- [x] Screenshots funcionando con `test.info().attach()`
-- [x] Sistema de métricas de performance implementado
-- [x] Modo lento (slow mode) configurado
-- [x] Documentación agent-core completa (Architecture, Standards, Copilot Instructions)
-- [x] Sistema de tracking numerado para implementaciones (output/NNN-nombre.md)
-- [x] CHANGELOG.md creado para versionado del framework
+- [x] Tests de login ejecutados exitosamente (5 passed: positivo + 4 negativos)
+- [x] Screenshots funcionando y visibles en HTML report
+- [x] Documentación de screenshots actualizada
+- [x] Test de New PO (Purchase Order) implementado
+- [x] Page Objects para flujo de compras creados
+- [x] Reintentos automáticos para clicks no exitosos (hasta 2 intentos)
+- [x] Manejo robusto de spinners (.working, .loading, .spinner)
+- [x] Traces completas habilitadas para debugging
+- [x] Ambiente Beta configurado y documentado
 
 ---
 
@@ -197,9 +200,53 @@ npx playwright test --ui
 
 ---
 
-**Última Actualización**: 2026-02-09  
-**Mantenedor**: QA Team  
-**Framework Version**: 1.0.0
+## 📜 Historial de Cambios
+
+| Fecha | Archivo Modificado | Acción Realizada | Resultado | Ambiente |
+|-------|-------------------|------------------|-----------|----------|
+| 2026-02-06 | Estructura completa | Inicialización del framework | ✅ Exitoso | N/A |
+| 2026-02-06 | `package.json` | Creación con scripts y dependencias | ✅ Exitoso | N/A |
+| 2026-02-06 | `.env` | Configuración de credenciales Alpha | ✅ Exitoso | Alpha |
+| 2026-02-06 | `playwright.config.ts` | Configuración multi-ambiente | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/BasePage.ts` | Clase base para Page Objects | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/LoginPage.ts` | Page Object para Login | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/helpers/auth.ts` | Helper de autenticación | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/helpers/metrics.ts` | Helper de métricas | ✅ Exitoso | N/A |
+| 2026-02-06 | `tests/login.spec.ts` | Test de login | ✅ Exitoso | Alpha |
+| 2026-02-06 | `README.md` | Documentación principal | ✅ Exitoso | N/A |
+| 2026-02-06 | Test ejecución | Primer test ejecutado con Playwright | ✅ 1 passed (7.7s) | Alpha |
+| 2026-02-06 | Screenshots verificados | Capturas visibles en HTML report | ✅ Exitoso | Alpha |
+| 2026-02-06 | `docs/ARCHITECTURE.md` | Sección "Capturas de Pantalla" agregada | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/STANDARDS.md` | Sección screenshots con test.info().attach() | ✅ Exitoso | N/A |
+| 2026-02-06 | `playwright.config.ts` | Habilitadas traces completas y screenshots on-failure | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/BasePage.ts` | Método clickWithRetry() para reintentos automáticos | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/NewPOPage.ts` | Integración de reintentos y manejo robusto de spinners | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/ProductSearchModal.ts` | Detección múltiple de spinners y reintentos | ✅ Exitoso | N/A |
+| 2026-02-06 | `.env` | Configuración de ambiente Beta (betambb.ghtcorptest.com) | ✅ Exitoso | Beta |
+| 2026-02-06 | `docs/WEBFLOWERS_BETA_COMPLETE_GUIDE.md` | Guía ejecutiva completa para ambiente Beta | ✅ Exitoso | Beta |
+| 2026-02-06 | `src/data/new-po.data.json` | Datos de prueba para New PO creados | ✅ Exitoso | Alpha |
+| 2026-02-06 | `src/pages/NewPOPage.ts` | Page Object para Nueva Orden de Compra | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/pages/ProductSearchModal.ts` | Page Objects para modales de búsqueda y QuickFill | ✅ Exitoso | N/A |
+| 2026-02-06 | `tests/new-po.spec.ts` | Test E2E de creación de PO con productos | ✅ Exitoso | Alpha |
+| 2026-02-06 | `.github/copilot-instructions.md` | Regla #7 sobre screenshots agregada | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/SCREENSHOTS_GUIDE.md` | Guía completa de screenshots creada | ✅ Exitoso | N/A |
+| 2026-02-06 | Modo lento configurado | SlowMo en playwright.config.ts | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/SLOW_MODE.md` | Documentación de modo lento | ✅ Exitoso | N/A |
+| 2026-02-06 | `docs/QUICK_REFERENCE.md` | Referencia rápida de comandos | ✅ Exitoso | N/A |
+| 2026-02-06 | `src/data/login.data.json` | Datos de prueba para login (casos positivos y negativos) | ✅ Exitoso | N/A |
+| 2026-02-06 | `tests/login.spec.ts` | Tests negativos agregados (4 tests de error) | ✅ 5 passed | Alpha |
+| 2026-02-06 | `src/pages/LoginPage.ts` | Selector de error mejorado | ✅ Exitoso | N/A |
+
+Creación completa del framework QA con test de login para WebFlowers.
+URL: https://webflowersalphambb2.azurewebsites.net
+Usuario: jrendon / Contraseña: jrendonmbb (configuradas en .env)
+
+**Actualización Screenshots**: Documentación completa actualizada para asegurar que todas las capturas usen `test.info().attach()` para visibilidad en HTML report. Se creó guía dedicada en `docs/SCREENSHOTS_GUIDE.md`.
+
+**Modo Lento (Slow Mode)**: Configuración de `slowMo` agregada en los 3 ambientes. Scripts npm predefinidos: `test:demo`, `test:slow`, `test:very-slow`.
+
+**Tests de Login Completos**: Se agregaron 4 tests de casos negativos:
+1. ✅ Login exitoso con credenciales válidas
 2. ✅ Error con credenciales inválidas (usuario y contraseña incorrectos)
 3. ✅ Error con usuario incorrecto (contraseña válida)
 4. ✅ Error con contraseña incorrecta (usuario válido)
@@ -210,6 +257,22 @@ Todos los tests validan el mensaje: "Invalid Log Info. Please Try Again"
 
 ### Tests en el Repositorio
 ```
+
+2. tests/new-po.spec.ts - Suite de Nueva Orden de Compra (1 activo, 1 skip)
+   - ✅ Crear PO con productos exitosamente (flujo completo E2E)
+   - ⏭️ Validar campos requeridos en New PO (skip)
+   
+   Flujo implementado:
+   - Login con credenciales de ambiente
+   - Navegación: Procurement -> Products -> New PO
+   - Configuración: Vendor (Florexpo Central), Carrier (Florexpo), Due Date
+   - Búsqueda de productos: QuickSearch con filtro "All" -> "Rose"
+   - Selección de primeros 2 productos
+   - Quick Fill: Customer (COSTCO WHOLESALE), Boxes (10), Cost (12)
+   - Guardado con medición de tiempo de respuesta
+   - Captura de número de PO generado
+   - Métricas de performance de red
+   - 8 screenshots adjuntados al reporte HTML
 1. tests/login.spec.ts - Suite de login con 3 tests (1 activo, 2 skip)
    - ✅ Login exitoso con credenciales válidas
    - ⏭️ Login fallido con credenciales inválidas (skip)
