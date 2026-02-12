@@ -30,18 +30,23 @@ export class BasePage {
     const screenshotPath = `screenshots/${name}-${timestamp}.png`;
     
     // Tomar la captura
-    const screenshot = await this.page.screenshot({ 
-      path: screenshotPath,
-      fullPage 
-    });
-    
-    // Adjuntar al reporte de Playwright (para que aparezca en el HTML report)
-    await test.info().attach(name, {
-      body: screenshot,
-      contentType: 'image/png'
-    });
-    
-    return screenshotPath;
+    try {
+      const screenshot = await this.page.screenshot({ 
+        path: screenshotPath,
+        fullPage 
+      });
+
+      // Adjuntar al reporte de Playwright (para que aparezca en el HTML report)
+      await test.info().attach(name, {
+        body: screenshot,
+        contentType: 'image/png'
+      });
+
+      return screenshotPath;
+    } catch (err) {
+      console.warn(`⚠️ No se pudo tomar screenshot (${name}): ${err?.message || err}`);
+      return '';
+    }
   }
   
   /**
@@ -91,6 +96,10 @@ export class BasePage {
    * @deprecated Preferir esperas basadas en eventos (waitForSelector, etc.)
    */
   async wait(ms: number) {
+    if (this.page.isClosed()) {
+      console.log('  ▸ Página cerrada, omitiendo wait');
+      return;
+    }
     await this.page.waitForTimeout(ms);
   }
   

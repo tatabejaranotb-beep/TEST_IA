@@ -130,6 +130,10 @@ export class POReceivingPage extends BasePage {
   async searchPO(poNumber: string) {
     console.log(`🔍 Buscando PO #${poNumber}...`);
 
+    // Esperar a que el input esté listo y visible
+    await this.searchInput.waitFor({ state: 'visible', timeout: 20000 });
+    await this.wait(500);
+
     // Ingresar número de PO
     await this.searchInput.fill(poNumber);
     await this.screenshot(`04-po-search-input-${poNumber}`);
@@ -154,8 +158,47 @@ export class POReceivingPage extends BasePage {
   async receivePO() {
     console.log('📦 Iniciando proceso de recepción...');
 
-    // 1. Clic en Receive
-    await this.clickWithRetry(this.receiveButton);
+    // 1. Clic en Receive (preferir el botón dentro de la fila que corresponde al PO buscado)
+    let poNumber = '';
+    try {
+      poNumber = await this.searchInput.inputValue().catch(() => '');
+    } catch {}
+
+    let receiveClicked = false;
+    if (poNumber) {
+      try {
+        const rowLocator = this.centerIframe.locator(`.ag-center-cols-container .ag-row:has-text("${poNumber}")`).first();
+        const receiveInRow = rowLocator.locator('input[value="Receive"]').first();
+        const ok = await receiveInRow.isVisible({ timeout: 3000 }).catch(() => false);
+        if (ok) {
+          await this.clickWithRetry(receiveInRow);
+          receiveClicked = true;
+        }
+      } catch (e) {
+        // no bloquear, caerá a fallback
+      }
+    }
+
+    if (!receiveClicked) {
+      // Fallback: seleccionar primer Receive visible/enable en el grid
+      const allReceive = this.centerIframe.locator('//input[@value="Receive"]');
+      const count = await allReceive.count().catch(() => 0);
+      for (let i = 0; i < count; i++) {
+        const candidate = allReceive.nth(i);
+        const visible = await candidate.isVisible().catch(() => false);
+        const enabled = visible ? await candidate.isEnabled().catch(() => false) : false;
+        if (visible && enabled) {
+          await this.clickWithRetry(candidate);
+          receiveClicked = true;
+          break;
+        }
+      }
+    }
+
+    if (!receiveClicked) {
+      throw new Error('No se pudo localizar un botón Receive visible/enable para la PO');
+    }
+
     await this.waitForSpinners();
     await this.screenshot('06-receive-button-clicked');
 
