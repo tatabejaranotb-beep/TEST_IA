@@ -30,15 +30,13 @@ export class NewPOPage extends BasePage {
   constructor(page: Page) {
     super(page);
     
-    // Estructura de iframes REAL y COMPROBADA:
-    // Los iframes son hijos DIRECTOS de page (NO existe frame[@name='main'])
-    // iframe[0] = header
-    // iframe[1] = left_page1 (menú lateral)
-    // iframe[2] = center_page (contenido principal)
+    // Estructura de iframes usando selectores ESTABLES por id/name
+    // Evitamos .nth() porque es frágil ante cambios en orden de carga
+    // Usamos XPath explícito igual que CostingSystemAcceptancePage
     
-    this.mainFrame = this.page.frameLocator('iframe'); // Referencia base
-    this.leftFrame = this.page.frameLocator('iframe').nth(1);
-    this.centerFrame = this.page.frameLocator('iframe').nth(2);
+    this.mainFrame = this.page.frameLocator('iframe'); // Referencia base (fallback)
+    this.leftFrame = this.page.frameLocator('//iframe[@id="left_page1"]');
+    this.centerFrame = this.page.frameLocator('//iframe[@id="center_page"]');
     
     // Locators del formulario New PO con IDs REALES del sistema
     this.addProductsButton = this.centerFrame.locator('#cmbAddProduct');
@@ -51,7 +49,7 @@ export class NewPOPage extends BasePage {
     // Dropdowns interactuables
     // Filtrar SOLO selects VISIBLES (evitar cmbHiddenCustomers y otros ocultos)
     // Estructura: Vendor (visible select[0]), Location (visible select[1]), Carrier (visible select[2])
-    this.vendorDropdown = this.centerFrame.locator('select:visible').nth(0);
+    this.vendorDropdown = this.centerFrame.locator('select:visible').first();
     this.carrierDropdown = this.centerFrame.locator('select:visible').nth(2);
     
     this.orderDateInput = this.centerFrame.locator('#txtDueDate');
@@ -269,7 +267,33 @@ export class NewPOPage extends BasePage {
   async clickQuickFill() {
     console.log('📦 Abriendo QuickFill...');
     await this.quickFillButton.waitFor({ state: 'visible', timeout: 15000 });
-    await this.quickFillButton.click();
+
+    // Esperar overlays comunes que interceptan clicks
+    const overlayLocators = [
+      this.centerFrame.locator('#divWorking'),
+      this.page.locator('#divWorking'),
+      this.centerFrame.locator('#divBackground'),
+      this.page.locator('#divBackground')
+    ];
+    for (const ov of overlayLocators) {
+      try {
+        await ov.waitFor({ state: 'hidden', timeout: 10000 });
+      } catch {}
+    }
+
+    // Intentar click con reintentos y fallback evaluate
+    try {
+      await this.clickWithRetry(this.quickFillButton, 3);
+    } catch (e) {
+      console.log('  ⚠️ clickWithRetry falló para QuickFill, intentando evaluate click');
+      try {
+        await this.quickFillButton.evaluate((el: any) => (el as HTMLElement).click());
+      } catch (ev) {
+        console.log('  ⚠️ Fallback evaluate click falló para QuickFill:', ev?.message || ev);
+        throw e;
+      }
+    }
+
     await this.wait(2000);
     await this.waitForLoadingComplete();
     console.log('✅ Modal QuickFill abierto');
@@ -284,47 +308,90 @@ export class NewPOPage extends BasePage {
     console.log('💾 Guardando Purchase Order...');
     console.log('👉 Haciendo clic en botón "Save" (id=btnSave)...');
     
-    // Variable para capturar información del dialog
-    let dialogMessage = '';
-    let isError = false;
-    
-    // Configurar listener para el dialog del navegador ANTES de hacer clic
-    this.page.on('dialog', async dialog => {
-      dialogMessage = dialog.message();
-      console.log(`📣 ALERT DEL NAVEGADOR: "${dialogMessage}"`);
-      
-      // Detectar si es error o éxito
-      if (dialogMessage.toLowerCase().includes('error')) {
-        isError = true;
-        console.log('❌ ALERT DE ERROR detectado');
-      } else {
-        // Extraer número de PO si está en el mensaje de éxito
-        const poMatch = dialogMessage.match(/P\.O #[:\s]*(\d+)/i);
-        if (poMatch) {
-          console.log(`🎯 Número de PO detectado en alert: ${poMatch[1]}`);
+    // Implementar reintentos para guardar la PO si el backend responde con timeouts/500
+    const maxRetries = 3;
+    let attempt = 0;
+    let lastError: any = null;
+
+    while (attempt < maxRetries) {
+      attempt++;
+      console.log(`  ▸ Save attempt ${attempt}/${maxRetries}`);
+
+      // Variable para capturar información del dialog
+      let dialogMessage = '';
+      let isError = false;
+      let dialogHandled = false;
+
+      const dialogHandler = async (dialog: any) => {
+        dialogHandled = true;
+        dialogMessage = dialog.message();
+        console.log(`📣 ALERT DEL NAVEGADOR: "${dialogMessage}"`);
+        if (dialogMessage.toLowerCase().includes('error') || dialogMessage.toLowerCase().includes('timeout')) {
+          isError = true;
+          console.log('❌ ALERT DE ERROR detectado');
         }
+        try {
+          await dialog.accept();
+          console.log('✅ Alert del navegador aceptado');
+        } catch (e) {
+          console.log('⚠️ No se pudo aceptar alerta automáticamente');
+        }
+      };
+
+      this.page.on('dialog', dialogHandler);
+
+      try {
+        await this.saveButton.waitFor({ state: 'visible', timeout: 20000 });
+        try {
+          await this.saveButton.click({ timeout: 20000 });
+        } catch (clickErr) {
+          // fallback evaluate click
+          console.log('  ⚠️ Click normal en Save falló, intentando evaluate click');
+          try {
+            await this.saveButton.evaluate((el: any) => (el as HTMLElement).click());
+          } catch (evErr) {
+            console.log('  ⚠️ Fallback evaluate click también falló');
+            throw evErr;
+          }
+        }
+
+        // esperar un breve tiempo a que aparezca/sea manejado el dialog
+        const start = Date.now();
+        while (!dialogHandled && Date.now() - start < 8000) {
+          await this.wait(200);
+        }
+
+        // Esperar a que los loaders desaparezcan
+        await this.waitForLoadingComplete();
+
+        // Comprobar si la PO obtuvo un número real
+        const gotNumber = await this.waitForRealPONumber();
+        if (gotNumber) {
+          console.log('✅ Purchase Order guardada exitosamente');
+          // cleanup listener
+          try { this.page.off('dialog', dialogHandler); } catch {}
+          return; // éxito
+        }
+
+        // si no obtuvo número, marcar error y reintentar
+        lastError = `PO todavía es 'New Order' después de intento ${attempt}`;
+        console.log(`  ⚠️ ${lastError}`);
+
+      } catch (err) {
+        lastError = err;
+        console.log(`  ⚠️ Error guardando PO en intento ${attempt}: ${err?.message || err}`);
+      } finally {
+        try { this.page.off('dialog', dialogHandler); } catch {}
       }
-      
-      // Aceptar el alert automáticamente (error o éxito)
-      await dialog.accept();
-      console.log('✅ Alert del navegador aceptado');
-    });
-    
-    await this.saveButton.waitFor({ state: 'visible', timeout: 15000 });
-    await this.saveButton.click();
-    
-    // Esperar 3 segundos para que aparezca y se procese el alert
-    await this.wait(3000);
-    
-    // Si fue error, lanzar excepción
-    if (isError) {
-      throw new Error(`Guardado falló con error: ${dialogMessage}`);
+
+      // Esperar antes de reintentar
+      if (attempt < maxRetries) {
+        await this.wait(3000);
+        console.log('  ▸ Reintentando Save...');
+      }
     }
-    
-    // Esperar a que el loader desaparezca completamente
-    await this.waitForLoadingComplete();
-    
-    console.log('✅ Purchase Order guardada exitosamente');
+
+    throw new Error(`Guardado falló después de ${maxRetries} intentos: ${lastError?.message || lastError}`);
   }
 
   /**
