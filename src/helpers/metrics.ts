@@ -1,4 +1,5 @@
 import { Page, Request } from '@playwright/test';
+import perfCollector, { } from './perfCollector';
 
 /**
  * Interface para métricas de requests HTTP
@@ -54,6 +55,26 @@ export function setupPerformanceMonitoring(
         };
         
         metrics.push(metric);
+        // Try to capture content-length when available
+        try {
+          const cl = response.headers()['content-length'];
+          if (cl) {
+            // @ts-ignore add optional property
+            (metric as any).contentLength = parseInt(cl, 10);
+          }
+        } catch {}
+
+        // Forward to global perf collector
+        try {
+          perfCollector.recordNetworkMetric({
+            method: metric.method,
+            url: metric.url,
+            status: metric.status,
+            duration: metric.duration,
+            contentLength: (metric as any).contentLength,
+            timestamp: metric.timestamp
+          });
+        } catch (e) {}
         
         // Log automático de requests problemáticos
         if (logSlowRequests && timing.responseEnd > slowThreshold) {
@@ -146,6 +167,26 @@ export function setupPerformanceMonitoring(
         });
       }
       console.log(`${'='.repeat(60)}\n`);
+    }
+    ,
+    // Memory sampling helpers
+    memorySnapshots: [] as Array<{ rss: number; heapTotal: number; heapUsed: number; external: number; timestamp: string }>,
+    startMemorySampling: (intervalMs = 1000) => {
+      const timer = setInterval(() => {
+        try {
+          const mem = process.memoryUsage();
+          const snap = {
+            rss: mem.rss,
+            heapTotal: mem.heapTotal,
+            heapUsed: mem.heapUsed,
+            external: mem.external || 0,
+            timestamp: new Date().toISOString()
+          };
+          // forward to perf collector
+          try { perfCollector.recordMemorySnapshot(snap); } catch (e) {}
+        } catch (e) { }
+      }, intervalMs);
+      return () => clearInterval(timer);
     }
   };
 }

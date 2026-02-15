@@ -8,6 +8,10 @@ import { POReceivingPage } from '../src/pages/POReceivingPage';
 import { CostingSystemAcceptancePage } from '../src/pages/CostingSystemAcceptancePage';
 import { getCredentials } from '../src/helpers/auth';
 import { setupPerformanceMonitoring } from '../src/helpers/metrics';
+import perfCollector from '../src/helpers/perfCollector';
+import fs from 'fs';
+import { execSync } from 'child_process';
+import path from 'path';
 import { enableMarginPhase1, validateMarginConfig } from '../src/helpers/database';
 
 import poReceivingData from '../src/data/po-receiving.data.json';
@@ -104,6 +108,8 @@ test.describe('Costing System Acceptance - E2E Flow', () => {
 
   test('Complete Flow: PO Creation → Receiving → Costing Acceptance', async ({ page }, testInfo) => {
     const metrics = setupPerformanceMonitoring(page);
+    // Iniciar muestreo de memoria (1s intervalo) para capturar consumo durante el test
+    const stopMemorySampling = metrics.startMemorySampling ? metrics.startMemorySampling(1000) : () => {};
     const testStartTime = Date.now();
     const projectName = testInfo.project.name || 'alpha';
     const testData = poReceivingData[projectName as keyof typeof poReceivingData];
@@ -500,6 +506,41 @@ test.describe('Costing System Acceptance - E2E Flow', () => {
 
     console.log('\n📊 PERFORMANCE DE RED:');
     metrics.printSummary();
+
+    // Detener muestreo de memoria y guardar resumen de perf
+    try {
+      stopMemorySampling();
+    } catch (e) {}
+    try {
+      perfCollector.printSummary();
+      const safeTitle = (testInfo.title || 'summary').replace(/[^a-zA-Z0-9 \-_]/g, '').replace(/\s+/g, '_');
+      const envName = testInfo.project?.name || 'alpha';
+      const out = perfCollector.saveToFile(`perf-${envName}-${safeTitle}-${Date.now()}.json`);
+      if (out) {
+        const content = fs.readFileSync(out);
+        await testInfo.attach('perf-summary', { body: content, contentType: 'application/json' });
+
+        // Generar y adjuntar reporte Markdown usando el script
+        try {
+          const cmd = `node scripts/generate_perf_report.js "${out}" "${testInfo.title}" "${envName}"`;
+          console.log('  ▸ Ejecutando generador de reporte:', cmd);
+          const stdout = execSync(cmd, { encoding: 'utf8' });
+          console.log(stdout);
+
+          // Adjuntar el último perf-report-*.md generado
+          const reports = fs.readdirSync('test-results').filter(f => f.startsWith('perf-report-') && f.endsWith('.md'));
+          if (reports.length > 0) {
+            const sorted = reports.map(f => ({ f, t: fs.statSync(path.join('test-results', f)).mtimeMs })).sort((a,b)=>b.t-a.t);
+            const mdPath = path.join(process.cwd(), 'test-results', sorted[0].f);
+            const mdContent = fs.readFileSync(mdPath);
+            await testInfo.attach('perf-report', { body: mdContent, contentType: 'text/markdown' });
+            console.log(`  ▸ Reporte Markdown adjuntado: ${mdPath}`);
+          }
+        } catch (e) {
+          console.warn('  ⚠️ No se pudo generar/adjuntar el reporte Markdown:', e?.message || e);
+        }
+      }
+    } catch (e) { console.warn('Could not save/attach perf summary:', e?.message || e); }
 
     console.log('\n╔══════════════════════════════════════════════════════════╗');
     console.log('║   ✅ TEST COMPLETADO EXITOSAMENTE                       ║');

@@ -105,7 +105,7 @@ export async function executeQuery<T = any>(
 
   try {
     console.log(`\n🔌 Conectando a BD: ${config.database} en ${config.server}...`);
-    
+    const start = Date.now();
     pool = await sql.connect(config);
     console.log('✅ Conexión exitosa');
 
@@ -119,10 +119,25 @@ export async function executeQuery<T = any>(
     }
 
     console.log(`📝 Ejecutando query: ${query.substring(0, 100)}${query.length > 100 ? '...' : ''}`);
+    const qStart = Date.now();
     const result = await request.query<T>(query);
-    
-    console.log(`✅ Query ejecutado. Filas afectadas: ${result.rowsAffected[0] || 0}`);
-    
+    const qDuration = Date.now() - qStart;
+    console.log(`✅ Query ejecutado en ${qDuration}ms. Filas afectadas: ${result.rowsAffected[0] || 0}`);
+
+    // Record DB metric to perfCollector if available
+    try {
+      // Lazy import to avoid cycles
+      const perfCollector = await import('./perfCollector').then(m => m.default).catch(() => null);
+      if (perfCollector) {
+        perfCollector.recordDbQuery({
+          query: query.substring(0, 1000),
+          durationMs: qDuration,
+          rowsAffected: result.rowsAffected[0] || 0,
+          timestamp: new Date().toISOString()
+        });
+      }
+    } catch (e) { }
+
     return result;
   } catch (error: any) {
     console.error('❌ Error ejecutando query:', error.message);
