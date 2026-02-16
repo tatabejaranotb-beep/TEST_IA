@@ -379,7 +379,25 @@ test.describe('Webflowers - New PO + Landed Cost (Refactored)', () => {
       await landedCostPage.close();
       await page.bringToFront();
       await page.waitForTimeout(2000);
-      
+
+      // IMPORTANTE: Guardar nuevamente el PO para persistir Landed Cost en el sistema
+      console.log('\n💾 Guardando PO para persistir Landed Cost...');
+      try {
+        const saveDialog = page.waitForEvent('dialog', { timeout: 8000 }).then(async dialog => {
+          console.log(`📣 Alert after Save: ${dialog.message()}`);
+          await dialog.accept();
+        }).catch(() => {
+          // no dialog shown
+        });
+
+        await newPOPage.clickSave();
+        await saveDialog;
+        await page.waitForTimeout(2000);
+        console.log('✅ PO guardado después de Landed Cost (persistido)');
+      } catch (saveErr) {
+        console.warn('⚠️ No se pudo confirmar Save después de Landed Cost:', saveErr?.message || saveErr);
+      }
+
       console.log('✅ Landed Cost completado\n');
       
       // Guardar totales en el contexto del test para validaciones

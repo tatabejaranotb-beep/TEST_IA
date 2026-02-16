@@ -43,8 +43,8 @@ export class BasePage {
       });
 
       return screenshotPath;
-    } catch (err) {
-      console.warn(`⚠️ No se pudo tomar screenshot (${name}): ${err?.message || err}`);
+    } catch (err: any) {
+      console.warn(`⚠️ No se pudo tomar screenshot (${name}): ${(err && (err.message || err)) || err}`);
       return '';
     }
   }
