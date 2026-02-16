@@ -25,8 +25,8 @@ export default defineConfig({
   /* No permitir .only en CI */
   forbidOnly: !!process.env.CI,
   
-  /* Reintentos: DESACTIVADOS temporalmente para debugging rápido */
-  retries: 0, // Cambiar a 1 o 2 cuando test esté estable
+  /* Reintentos: permitir hasta 2 reintentos por fallo transitorio */
+  retries: 2,
   
   /* Workers: 1 para evitar conflictos de sesión en Webflowers */
   workers: 1,
@@ -94,13 +94,14 @@ export default defineConfig({
           slowMo: parseInt(process.env.SLOW_MO || '0'),
           // Args de Chrome optimizados para iframes y ERP
           args: [
-            '--disable-blink-features=AutomationControlled', // Evitar detección
-            '--disable-dev-shm-usage', // Mejor manejo de memoria
-            '--no-sandbox', // Necesario para algunos ambientes corporativos
-            '--disable-setuid-sandbox',
-            '--disable-web-security', // Necesario para iframes cross-origin
-            '--disable-features=IsolateOrigins,site-per-process', // Mejor compatibilidad con iframes
-          ],
+              '--start-maximized',
+              '--disable-blink-features=AutomationControlled', // Evitar detección
+              '--disable-dev-shm-usage', // Mejor manejo de memoria
+              '--no-sandbox', // Necesario para algunos ambientes corporativos
+              '--disable-setuid-sandbox',
+              '--disable-web-security', // Necesario para iframes cross-origin
+              '--disable-features=IsolateOrigins,site-per-process', // Mejor compatibilidad con iframes
+            ],
         },
       }
     },

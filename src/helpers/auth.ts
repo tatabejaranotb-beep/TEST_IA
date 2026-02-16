@@ -26,11 +26,11 @@ export interface Credentials {
 export function getCredentials(projectName: string): Credentials {
   const environment = projectName.toLowerCase() as 'alpha' | 'beta' | 'prod';
   
-  return getEnvVars<Credentials>(environment, {
+  return getEnvVars(environment, {
     email: 'USER',
     password: 'PASS',
     baseUrl: 'URL'
-  });
+  }) as unknown as Credentials;
 }
 
 /**

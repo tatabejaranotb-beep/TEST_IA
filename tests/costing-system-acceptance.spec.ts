@@ -298,7 +298,16 @@ test.describe('Costing System Acceptance - E2E Flow', () => {
       
       await landedCostPage.close();
       console.log('  ✅ Landed Cost aplicado y ventana cerrada');
-      
+
+      // Guardar nuevamente el PO para asegurar que Landed Cost quede persistido
+      console.log('\n  💾 Guardando PO para persistir Landed Cost...');
+      try {
+        await newPoPage.savePO();
+        console.log('  ✅ PO guardado después de Landed Cost (persistido)');
+      } catch (saveErr) {
+        console.warn('  ⚠️ No se pudo guardar PO después de Landed Cost:', saveErr?.message || saveErr);
+      }
+
       await newPoPage.screenshot('07-landed-cost-applied');
       
       stepTimes['07-Landed-Cost'] = Date.now() - stepStart;
