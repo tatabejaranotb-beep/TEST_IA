@@ -47,7 +47,8 @@
 | [001](../output/001-hardgoods-integration.md) | Hardgoods Integration | � Completado | `output/001-hardgoods-integration.md` | 6 tests pasando | Alpha, Beta | 2026-02-09 |
 | [002](../output/002-webflowers-new-po-product-simple.md) | New PO - Product Simple | 🟢 Completado | `output/002-webflowers-new-po-product-simple.md` | new-po-product-simple.spec.ts | Alpha, Beta | 2026-02-09 |
 | [003](../output/003-webflowers-new-po-product-landed-cost.md) | New PO + Landed Cost | 🟡 En Progreso | `output/003-webflowers-new-po-product-landed-cost.md` | new-po-product-with-landed-cost.spec.ts | Alpha, Beta | 2026-02-09 |
-| [004](../output/004-po-receiving-flowers.md) | PO Receiving Flowers | � Completado | `output/004-po-receiving-flowers.md` | po-receiving-flowers.spec.ts | Alpha, Beta | 2026-02-09 |
+| [004](../output/004-po-receiving-flowers.md) | PO Receiving Flowers | 🟢 Completado | `output/004-po-receiving-flowers.md` | po-receiving-flowers.spec.ts | Alpha, Beta | 2026-02-09 |
+| [005](../output/005-inventory-transaction-report-e2e.md) | Inv. Trans. Report E2E Cycle | 🟢 Completado | `output/005-inventory-transaction-report-e2e.md` | inventory-transaction-report.spec.ts | Alpha | 2026-02-17 |
 
 **Leyenda de Estados**:
 - 🟢 Completado - Funcional y validado
