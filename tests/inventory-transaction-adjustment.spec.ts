@@ -255,7 +255,7 @@ test.describe('Inventory Transaction - Adjustment', () => {
         await newPoPage.savePO();
         console.log('✅ PO guardado después de Landed Cost (persistido)');
       } catch (saveErr) {
-        console.warn('⚠️ No se pudo guardar PO después de Landed Cost:', saveErr?.message || saveErr);
+        console.warn('⚠️ No se pudo guardar PO después de Landed Cost:', (saveErr as any)?.message || saveErr);
       }
 
       await newPoPage.screenshot('07-landed-cost-applied');
@@ -411,14 +411,14 @@ test.describe('Inventory Transaction - Adjustment', () => {
         await executeQuery(env, 'execute [MarginOperation].[DataMatchProductTransactions]');
         console.log('✅ DataMatchProductTransactions ejecutado');
       } catch (e: any) {
-        console.warn('⚠️ Error executing DataMatchProductTransactions:', e?.message || e);
+        console.warn('⚠️ Error executing DataMatchProductTransactions:', (e as any)?.message || e);
       }
 
       try {
         await executeQuery(env, 'Execute [MarginOperation].[DataMatchproductTransactionDistributionFile]');
         console.log('✅ DataMatchproductTransactionDistributionFile ejecutado');
       } catch (e: any) {
-        console.warn('⚠️ Error executing DataMatchproductTransactionDistributionFile:', e?.message || e);
+        console.warn('⚠️ Error executing DataMatchproductTransactionDistributionFile:', (e as any)?.message || e);
       }
       
       stepTimes['17-Stored-Procedures'] = Date.now() - stepStart;
@@ -768,7 +768,7 @@ test.describe('Inventory Transaction - Adjustment', () => {
         console.log(` - Trx Qty: ${saved.trxQty}`);
         console.log(` - Avg Cost: ${saved.avgCost}`);
       } catch (readErr) {
-        console.warn('⚠️ No se pudo leer el archivo de resultados para mostrar valores:', readErr?.message || readErr);
+        console.warn('⚠️ No se pudo leer el archivo de resultados para mostrar valores:', (readErr as any)?.message || readErr);
       }
 
       await newPoPage.screenshot('21-values-captured');
@@ -855,7 +855,7 @@ test.describe('Inventory Transaction - Adjustment', () => {
           <ul>
             <li class="badge">Total de peticiones: <strong>${totalRequests}</strong></li>
             <li class="badge">Peticiones con error (>=400): <strong>${errorRequests.length}</strong></li>
-            <li class="badge">Peticiones lentas (&gt;=${(metrics.getSlowRequests ? 2000 : 2000)}ms): <strong>${slowRequests.length}</strong></li>
+            <li class="badge">Peticiones lentas (&gt;=2000ms): <strong>${slowRequests.length}</strong></li>
             <li class="badge">Duración promedio: <strong>${avgDuration.toFixed(0)} ms</strong></li>
           </ul>
 
@@ -900,7 +900,7 @@ test.describe('Inventory Transaction - Adjustment', () => {
       console.log(`📄 PDF generado: ${pdfPath}`);
       await pdfPage.close();
     } catch (e: any) {
-      console.warn('⚠️ Error generando PDF:', e?.message || e);
+      console.warn('⚠️ Error generando PDF:', (e as any)?.message || e);
     }
 
     console.log('\n╔══════════════════════════════════════════════════════════╗');

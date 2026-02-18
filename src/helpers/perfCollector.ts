@@ -29,12 +29,17 @@ class PerfCollector {
   private dbMetrics: DbMetric[] = [];
   private networkMetrics: NetworkMetric[] = [];
   private memorySnapshots: MemorySnapshot[] = [];
+  private excludeUrls: string[] = ['dc.services.visualstudio.com', 'visualstudio.com', 'applicationinsights'];
 
   recordDbQuery(metric: DbMetric) {
     this.dbMetrics.push(metric);
   }
 
   recordNetworkMetric(metric: NetworkMetric) {
+    try {
+      const isExcluded = this.excludeUrls.some(e => metric.url && metric.url.includes(e));
+      if (isExcluded) return;
+    } catch (e) {}
     this.networkMetrics.push(metric);
   }
 
@@ -67,7 +72,7 @@ class PerfCollector {
       console.log(`  ▸ Perf summary saved: ${outPath}`);
       return outPath;
     } catch (e) {
-      console.warn('  ⚠️ Could not save perf summary:', e?.message || e);
+      console.warn('  ⚠️ Could not save perf summary:', (e as any)?.message || e);
       return null;
     }
   }

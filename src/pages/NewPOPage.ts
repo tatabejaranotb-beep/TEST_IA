@@ -289,7 +289,7 @@ export class NewPOPage extends BasePage {
       try {
         await this.quickFillButton.evaluate((el: any) => (el as HTMLElement).click());
       } catch (ev) {
-        console.log('  ⚠️ Fallback evaluate click falló para QuickFill:', ev?.message || ev);
+        console.log('  ⚠️ Fallback evaluate click falló para QuickFill:', (ev as any)?.message || ev);
         throw e;
       }
     }
@@ -379,7 +379,7 @@ export class NewPOPage extends BasePage {
 
       } catch (err) {
         lastError = err;
-        console.log(`  ⚠️ Error guardando PO en intento ${attempt}: ${err?.message || err}`);
+        console.log(`  ⚠️ Error guardando PO en intento ${attempt}: ${(err as any)?.message || err}`);
       } finally {
         try { this.page.off('dialog', dialogHandler); } catch {}
       }
@@ -391,7 +391,7 @@ export class NewPOPage extends BasePage {
       }
     }
 
-    throw new Error(`Guardado falló después de ${maxRetries} intentos: ${lastError?.message || lastError}`);
+    throw new Error(`Guardado falló después de ${maxRetries} intentos: ${(lastError as any)?.message || lastError}`);
   }
 
   /**

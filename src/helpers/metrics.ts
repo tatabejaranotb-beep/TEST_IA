@@ -19,6 +19,7 @@ export interface MetricsOptions {
   slowThreshold?: number;      // Umbral para considerar un request lento (ms)
   logSlowRequests?: boolean;   // Log automático de requests lentos
   logErrorRequests?: boolean;  // Log automático de requests con error
+  excludeUrls?: string[];      // URLs o fragmentos a excluir del monitoreo/log
 }
 
 /**
@@ -37,6 +38,7 @@ export function setupPerformanceMonitoring(
     slowThreshold = 2000,
     logSlowRequests = true,
     logErrorRequests = true
+    , excludeUrls = ['dc.services.visualstudio.com']
   } = options;
 
   const metrics: RequestMetric[] = [];
@@ -54,6 +56,10 @@ export function setupPerformanceMonitoring(
           timestamp: new Date().toISOString()
         };
         
+        // If the URL matches any excluded fragment, skip storing and logging
+        const isExcluded = excludeUrls && excludeUrls.some(e => metric.url.includes(e));
+        if (isExcluded) return;
+
         metrics.push(metric);
         // Try to capture content-length when available
         try {
@@ -77,16 +83,17 @@ export function setupPerformanceMonitoring(
         } catch (e) {}
         
         // Log automático de requests problemáticos
-        if (logSlowRequests && timing.responseEnd > slowThreshold) {
-          console.warn(
-            `⚠️ [SLOW REQUEST] ${metric.method} ${metric.url} - ${metric.duration.toFixed(0)}ms`
-          );
-        }
-        
-        if (logErrorRequests && response.status() >= 400) {
-          console.error(
-            `❌ [HTTP ERROR] ${metric.status} - ${metric.method} ${metric.url}`
-          );
+        if (!isExcluded) {
+          if (logSlowRequests && timing.responseEnd > slowThreshold) {
+            console.warn(
+              `⚠️ [SLOW REQUEST] ${metric.method} ${metric.url} - ${metric.duration.toFixed(0)}ms`
+            );
+          }
+          if (logErrorRequests && response.status() >= 400) {
+            console.error(
+              `❌ [HTTP ERROR] ${metric.status} - ${metric.method} ${metric.url}`
+            );
+          }
         }
       }
     } catch (error) {

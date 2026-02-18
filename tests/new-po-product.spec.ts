@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../src/helpers/test-extended';
 import { LoginPage } from '../src/pages/LoginPage';
 import { NewPOPage } from '../src/pages/NewPOPage';
 import { ProductSearchModal } from '../src/pages/ProductSearchModal';
@@ -322,6 +322,20 @@ test.describe('Webflowers New PO - E2E Flow', () => {
         body: screenshot,
         contentType: 'image/png'
       });
+
+      // Attach structured runtime data for traceability
+      try {
+        const runtimeData = {
+          poNumber,
+          projectName,
+          timestamp: new Date().toISOString()
+        };
+        await testInfo.attach('new-po-runtime-data.json', {
+          body: Buffer.from(JSON.stringify(runtimeData, null, 2), 'utf8'),
+          contentType: 'application/json'
+        });
+        testInfo.annotations.push({ type: 'PO', description: poNumber });
+      } catch (e) {}
       
       console.timeEnd('⏱️  09_CAPTURE_PO');
       console.log('✅ Número de PO capturado\n');

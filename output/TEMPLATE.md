@@ -1,3 +1,33 @@
+## Test Template (Playwright + Reporting)
+
+This template shows the minimal structure for new tests so they automatically generate evidence reports (HTML + PDF) without additional code.
+
+1) Create the test file under `tests/`, e.g. `tests/example.spec.ts`:
+
+```ts
+import { test, expect } from '../src/helpers/test-extended';
+
+test('example smoke', async ({ page }) => {
+  // Use baseURL from playwright.config.ts projects
+  await page.goto('/');
+  await expect(page).toHaveTitle(/Webflowers|Dashboard/);
+});
+```
+
+2) (Optional) Include a data file to show contextual values in the report:
+
+File: `src/data/example.data.json`
+
+```json
+{
+  "note": "Smoke run",
+  "owner": "qa-team@example.com"
+}
+```
+
+Notes:
+- The global hook `tests/reporting.hooks.ts` auto-loads `src/data/<testFileName>.data.json` and includes it in the report metadata.
+- Do not add explicit report-generation code to tests; the hook will produce `test-results/evidence-<testFileName>-*.html` and PDF artifacts.
 # 🎯 [NNN] - [Título de la Feature/Implementación]
 
 > **Número de Tracking**: NNN  

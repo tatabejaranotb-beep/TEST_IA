@@ -311,7 +311,7 @@ test.describe('Costing System Acceptance - E2E Flow', () => {
         await newPoPage.savePO();
         console.log('  ✅ PO guardado después de Landed Cost (persistido)');
       } catch (saveErr) {
-        console.warn('  ⚠️ No se pudo guardar PO después de Landed Cost:', saveErr?.message || saveErr);
+        console.warn('  ⚠️ No se pudo guardar PO después de Landed Cost:', (saveErr as any)?.message || saveErr);
       }
 
       await newPoPage.screenshot('07-landed-cost-applied');
@@ -546,10 +546,10 @@ test.describe('Costing System Acceptance - E2E Flow', () => {
             console.log(`  ▸ Reporte Markdown adjuntado: ${mdPath}`);
           }
         } catch (e) {
-          console.warn('  ⚠️ No se pudo generar/adjuntar el reporte Markdown:', e?.message || e);
+          console.warn('  ⚠️ No se pudo generar/adjuntar el reporte Markdown:', (e as any)?.message || e);
         }
       }
-    } catch (e) { console.warn('Could not save/attach perf summary:', e?.message || e); }
+    } catch (e) { console.warn('Could not save/attach perf summary:', (e as any)?.message || e); }
 
     console.log('\n╔══════════════════════════════════════════════════════════╗');
     console.log('║   ✅ TEST COMPLETADO EXITOSAMENTE                       ║');

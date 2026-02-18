@@ -969,7 +969,8 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
       const sel = cFr.locator('select').filter({ hasText: /costing.*group.*type/i }).first();
       if (await sel.count() > 0) { await sel.selectOption({ label: 'Flowers' }); await page.waitForTimeout(800); }
       console.log('Ingresando Location: '+location);
-      const locI = cFr.locator("xpath=(//input[@id='autocomplete'])[4]").first();
+      // Use aria-label/placeholder for robustness instead of fragile positional XPath
+      const locI = cFr.locator('input[aria-label*="Location" i], input[placeholder*="Location" i]').first();
       await locI.waitFor({ state: 'visible', timeout: 20000 });
       await locI.scrollIntoViewIfNeeded();
       await locI.click({ force: true });
@@ -979,7 +980,7 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
       await locI.press('Enter');
       await page.waitForTimeout(500);
       console.log('Ingresando CG: '+costingGroups[0]);
-      const cgI = cFr.locator("xpath=(//input[@id='autocomplete'])[1]").first();
+      const cgI = cFr.locator('input[aria-label*="Costing Group" i], input[placeholder*="Costing Group" i]').first();
       await cgI.waitFor({ state: 'visible', timeout: 20000 });
       await cgI.scrollIntoViewIfNeeded();
       await cgI.click({ force: true });
@@ -1214,6 +1215,8 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
       }
 
       const screenshotsDir = path.join(process.cwd(), 'screenshots');
+      const assetsDir = path.join(resultsDir, 'evidence-assets');
+      if (!fs.existsSync(assetsDir)) fs.mkdirSync(assetsDir, { recursive: true });
       let imgsHtml = '';
       if (fs.existsSync(screenshotsDir)) {
         // Only include the last 20 screenshots to avoid huge HTML files that crash browser.setContent
@@ -1227,9 +1230,11 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
         for (const im of imgs) {
           try {
             const buf = fs.readFileSync(path.join(screenshotsDir, im));
-            imgsHtml += '<div style="width:1280px;height:720px;border:1px solid #ddd;padding:6px;box-sizing:border-box;background:#fff;page-break-inside:avoid;margin-bottom:16px;">' +
-              '<img src="data:image/png;base64,' + buf.toString('base64') + '" style="width:100%;height:100%;object-fit:contain;display:block" alt="' + escapeHtml(im) + '" />' +
-              '<div style="font-size:12px;color:#333;margin-top:6px;font-weight:600">' + escapeHtml(im) + '</div>' +
+            // copy image to results assets so HTML can link the file directly (click to open full-size)
+            try { fs.writeFileSync(path.join(assetsDir, im), buf); } catch (e) {}
+            imgsHtml += '<div class="screenshot-card" id="sc-' + imgs.indexOf(im) + '">' +
+              '<img class="screenshot-img" src="./evidence-assets/' + encodeURIComponent(im) + '" loading="lazy" alt="' + escapeHtml(im) + '" onclick="openZoom(this)" />' +
+              '<div class="screenshot-label">' + escapeHtml(im) + ' &mdash; <a href="./evidence-assets/' + encodeURIComponent(im) + '" target="_blank" rel="noopener">Open full-size</a> &middot; <a href="./evidence-assets/' + encodeURIComponent(im) + '" download>Download PNG</a></div>' +
               '</div>';
           } catch (e) {}
         }
@@ -1237,7 +1242,26 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
 
       const parts: string[] = [];
       parts.push('<html><head><meta charset="utf-8"/><title>Evidence Report - E2E Inventory Transaction</title>');
-      parts.push('<style>body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px;max-width:1400px;margin:0 auto}h1{color:#0066cc;border-bottom:3px solid #0066cc;padding-bottom:10px}h2{color:#333;border-bottom:2px solid #eee;padding-bottom:8px;margin-top:32px}pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font-size:13px}.metadata-table{width:100%;border-collapse:collapse;margin:16px 0}.metadata-table th{background:#0066cc;color:#fff;padding:12px;text-align:left;font-weight:600}.metadata-table td{border:1px solid #ddd;padding:10px;background:#fff}.metadata-table tr:hover{background:#f9f9f9}.comparison-box{background:#e8f4f8;border-left:4px solid #0066cc;padding:16px;margin:16px 0;border-radius:4px}.comparison-box strong{color:#0066cc}.success{color:#28a745;font-weight:600}.grid{display:flex;flex-direction:column;gap:16px}</style>');
+      parts.push(`<style>
+body{font-family:Arial,Helvetica,sans-serif;color:#222;padding:24px;max-width:1440px;margin:0 auto}
+h1{color:#0066cc;border-bottom:3px solid #0066cc;padding-bottom:10px}
+h2{color:#333;border-bottom:2px solid #eee;padding-bottom:8px;margin-top:32px}
+pre{background:#f6f8fa;padding:12px;border-radius:6px;overflow:auto;font-size:13px}
+.metadata-table{width:100%;border-collapse:collapse;margin:16px 0}
+.metadata-table th{background:#0066cc;color:#fff;padding:12px;text-align:left;font-weight:600}
+.metadata-table td{border:1px solid #ddd;padding:10px;background:#fff}
+.metadata-table tr:hover{background:#f9f9f9}
+.comparison-box{background:#e8f4f8;border-left:4px solid #0066cc;padding:16px;margin:16px 0;border-radius:4px}
+.comparison-box strong{color:#0066cc}
+.success{color:#28a745;font-weight:600}
+.grid{display:flex;flex-direction:column;gap:24px}
+.screenshot-card{border:1px solid #ddd;border-radius:6px;overflow:hidden;background:#fff;page-break-inside:avoid}
+.screenshot-card .screenshot-img{width:100%;height:auto;display:block;cursor:zoom-in}
+.screenshot-card .screenshot-label{font-size:12px;color:#333;padding:6px 8px;border-top:1px solid #eee;background:#f9f9f9}
+.zoom-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.82);z-index:99999;justify-content:center;align-items:center}
+.zoom-overlay.open{display:flex}
+.zoom-overlay img{max-width:95vw;max-height:95vh;border-radius:4px;box-shadow:0 4px 32px rgba(0,0,0,.5)}
+</style>`);
       parts.push('</head><body>');
       parts.push('<h1>📊 Evidence Report - E2E Inventory Transaction</h1>');
       parts.push('<div style="background:#f8f9fa;padding:16px;border-radius:6px;margin-bottom:24px"><strong>Environment:</strong> ' + escapeHtml(env.toUpperCase()) + ' &nbsp;|&nbsp; <strong>Test Date:</strong> ' + new Date().toLocaleString('es-ES') + ' &nbsp;|&nbsp; <strong>Duration:</strong> ' + Math.round((Date.now() - testStartTime) / 1000) + 's</div>');
@@ -1277,8 +1301,21 @@ test.describe('Inventory Transaction - Adjustment + Report', () => {
       parts.push(srcDataHtml);
       
       parts.push('<h2>📸 Test Execution Screenshots (Step-by-Step)</h2>');
-      parts.push('<p style="color:#666;font-size:14px">All screenshots are standardized to 1280x720 resolution for consistency and readability.</p>');
+      parts.push('<p style="color:#666;font-size:14px">All screenshots are standardized to 1280x720 resolution for consistency and readability. Click any image to zoom.</p>');
       parts.push('<div class="grid">' + imgsHtml + '</div>');
+      // Zoom overlay + script
+      parts.push('<div id="zoomOverlay" class="zoom-overlay" onclick="closeZoom()"><img id="zoomOverlayImg" src="" alt="zoom"/></div>');
+      parts.push(`<script>
+function openZoom(img){
+  var ov=document.getElementById('zoomOverlay');
+  document.getElementById('zoomOverlayImg').src=img.src;
+  ov.classList.add('open');
+}
+function closeZoom(){
+  document.getElementById('zoomOverlay').classList.remove('open');
+}
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeZoom();});
+</script>`);
       parts.push('</body></html>');
       const evidenceHtml = parts.join('');
 
