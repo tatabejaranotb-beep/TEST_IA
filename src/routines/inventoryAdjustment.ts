@@ -101,9 +101,34 @@ export async function runInventoryAdjustment(page: Page, testInfo: TestInfo) {
   let inputFound = false;
   try { if (frameForInput.waitForSelector) { await frameForInput.waitForSelector('input#autocomplete:enabled', { timeout: 20000 }); inputFound = true; } else { const ci = frameForInput.locator('input#autocomplete').first(); await ci.waitFor({ state: 'visible', timeout: 20000 }); const isEnabled = await ci.evaluate((el: any) => !el.disabled).catch(() => false); if (isEnabled) inputFound = true; } } catch {}
 
-  if (!inputFound) {
-    try { if (frameForInput.evaluate) { await frameForInput.evaluate(() => { const el = document.querySelector('#autocomplete'); if (!el) return; try { el.removeAttribute('disabled'); } catch {} try { el.removeAttribute('readonly'); } catch {} try { el.removeAttribute('aria-disabled'); } catch {} try { el.disabled = false; } catch {} try { el.readOnly = false; } catch {} if ((window as any).angular && (window as any).angular.element) { try { const ngEl = (window as any).angular.element(el); try { ngEl.scope() && ngEl.scope().$apply(); } catch {} } catch {} } }); } } catch (e) {}
-    try { if (frameForInput.waitForSelector) { await frameForInput.waitForSelector('input#autocomplete:enabled', { timeout: 5000 }); inputFound = true; } else { const ci2 = frameForInput.locator('input#autocomplete').first(); await ci2.waitFor({ state: 'visible', timeout: 5000 }); const isEnabled2 = await ci2.evaluate((el: any) => !el.disabled).catch(() => false); if (isEnabled2) inputFound = true; } } catch (e) {}
+    if (!inputFound) {
+    try {
+      if (frameForInput.evaluate) {
+        await frameForInput.evaluate(() => {
+          const el = document.querySelector('#autocomplete');
+          if (!el) return;
+          try { el.removeAttribute('disabled'); } catch {}
+          try { el.removeAttribute('readonly'); } catch {}
+          try { el.removeAttribute('aria-disabled'); } catch {}
+          try { (el as any).disabled = false; } catch {}
+          try { (el as any).readOnly = false; } catch {}
+          if ((window as any).angular && (window as any).angular.element) {
+            try { const ngEl = (window as any).angular.element(el); try { ngEl.scope() && ngEl.scope().$apply(); } catch {} } catch {}
+          }
+        });
+      }
+    } catch (e) {}
+    try {
+      if (frameForInput.waitForSelector) {
+        await frameForInput.waitForSelector('input#autocomplete:enabled', { timeout: 5000 });
+        inputFound = true;
+      } else {
+        const ci2 = frameForInput.locator('input#autocomplete').first();
+        await ci2.waitFor({ state: 'visible', timeout: 5000 });
+        const isEnabled2 = await ci2.evaluate((el: any) => !(el as any).disabled).catch(() => false);
+        if (isEnabled2) inputFound = true;
+      }
+    } catch (e) {}
   }
   if (!inputFound) throw new Error('Costing input remained disabled after waiting and fallback attempts');
 
@@ -120,6 +145,21 @@ export async function runInventoryAdjustment(page: Page, testInfo: TestInfo) {
   const avgCost = (await avgCostLocator.innerText()).trim();
   console.log(`Trx Qty (Bunches): ${trxQty}`);
   console.log(`Avg Cost: ${avgCost}`);
+
+  // Attach runtime captured values to testInfo for traceability
+  try {
+    const payload = { trxQty, avgCost, costingValue };
+    if (testInfo && testInfo.attach) {
+      await testInfo.attach('inventory-adjustment-captured-data.json', {
+        body: Buffer.from(JSON.stringify(payload, null, 2), 'utf8'),
+        contentType: 'application/json'
+      });
+      // also register annotations
+      try { testInfo.annotations.push({ type: 'TrxQty', description: trxQty }); } catch {}
+      try { testInfo.annotations.push({ type: 'AvgCost', description: avgCost }); } catch {}
+      try { testInfo.annotations.push({ type: 'CostingGroup', description: costingValue }); } catch {}
+    }
+  } catch (e) {}
 
   // Performance & logs: summary
   const totalTime = Date.now() - start;

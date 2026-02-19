@@ -65,6 +65,8 @@ export class CostingSystemAcceptancePage extends BasePage {
   readonly successToast: Locator;
   readonly pageSuccessToast: Locator;
   readonly successMessageFallback: Locator;
+  readonly centerLegacyToastMessage: Locator;
+  readonly pageLegacyToastMessage: Locator;
   // Collected Costing Groups (array of names) after expand
   collectedCostingGroups: string[];
   // Collected Location from confirmation modal (captured during accept)
@@ -352,7 +354,7 @@ export class CostingSystemAcceptancePage extends BasePage {
         fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
         console.log(`  ▸ Datos guardados en: ${outPath}`);
       } catch (e) {
-        console.warn('  ⚠️ No se pudo guardar los datos en disco:', e?.message || e);
+        console.warn('  ⚠️ No se pudo guardar los datos en disco:', (e as any)?.message || e);
       }
 
       // Persistir mapeo a JSON para ser consumido por tests posteriores
@@ -361,15 +363,15 @@ export class CostingSystemAcceptancePage extends BasePage {
         fs.writeFileSync(outPath, JSON.stringify(this.collectedCostingGroups, null, 2), 'utf8');
         console.log(`  ▸ Mapeo guardado en: ${outPath}`);
       } catch (e) {
-        console.warn('  ⚠️ No se pudo guardar el mapeo en disco:', e?.message || e);
+        console.warn('  ⚠️ No se pudo guardar el mapeo en disco:', (e as any)?.message || e);
       }
     } catch (err: any) {
-      console.log(`  ⚠️ Error capturando Costing Group: ${err?.message || err}`);
+      console.log(`  ⚠️ Error capturando Costing Group: ${(err as any)?.message || err}`);
       // Intentar un fallback: buscar cualquier celda visible con texto que parezca un group
       const fallbackCell = this.centerIframe.locator('.ag-center-cols-container .ag-cell').first();
       const fallbackText = await fallbackCell.innerText().catch(() => '');
       console.log(`  ▸ Fallback cell text: "${fallbackText}"`);
-      throw new Error(`No se pudo capturar Costing Group: ${err?.message || err}`);
+      throw new Error(`No se pudo capturar Costing Group: ${(err as any)?.message || err}`);
     }
 
     console.log('✅ Orden seleccionada y expandida\n');
@@ -429,9 +431,9 @@ export class CostingSystemAcceptancePage extends BasePage {
             if (ok) {
               // prefer inputValue when possible
               try {
-                capturedLocation = (await cand.inputValue().catch(() => '')) || (await cand.getAttribute('value').catch(() => ''));
+                capturedLocation = (await cand.inputValue().catch(() => '')) || ((await cand.getAttribute('value').catch(() => '')) || '');
               } catch (e) {
-                capturedLocation = (await cand.getAttribute('value').catch(() => '')) || '';
+                capturedLocation = ((await cand.getAttribute('value').catch(() => '')) || '');
               }
               if (capturedLocation) break;
             }
@@ -439,7 +441,7 @@ export class CostingSystemAcceptancePage extends BasePage {
           this.collectedAcceptanceLocation = (capturedLocation || '').toString().trim();
           if (this.collectedAcceptanceLocation) console.log(`  ▸ Location capturado: ${this.collectedAcceptanceLocation}`);
         } catch (e) {
-          console.log('  ⚠️ No se pudo capturar Location del modal:', e?.message || e);
+          console.log('  ⚠️ No se pudo capturar Location del modal:', (e as any)?.message || e);
         }
 
         await confirmButton.click({ timeout: 10000, force: true });
@@ -467,7 +469,7 @@ export class CostingSystemAcceptancePage extends BasePage {
       fs.writeFileSync(outPath, JSON.stringify(payload, null, 2), 'utf8');
       console.log(`  ▸ Datos de aceptación guardados en: ${outPath}`);
     } catch (e) {
-      console.warn('  ⚠️ No se pudo guardar datos de aceptación en disco:', e?.message || e);
+      console.warn('  ⚠️ No se pudo guardar datos de aceptación en disco:', (e as any)?.message || e);
     }
 
     console.log('✅ Accept ejecutado\n');
@@ -838,6 +840,6 @@ export class CostingSystemAcceptancePage extends BasePage {
       }
     }
     
-    throw new Error(`${actionName} falló después de ${maxRetries} intentos: ${lastError?.message}`);
+    throw new Error(`${actionName} falló después de ${maxRetries} intentos: ${(lastError as any)?.message}`);
   }
 }

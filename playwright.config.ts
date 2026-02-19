@@ -11,6 +11,9 @@ dotenv.config();
 export default defineConfig({
   testDir: './tests',
   
+  /* Global setup files - ejecutar hooks automáticamente */
+  setupFiles: ['./tests/reporting.hooks.ts'],
+  
   /* Timeout por test - OPTIMIZADO PARA WEBFLOWERS ERP (múltiples iframes + loaders) */
   timeout: 180000, // 3 minutos por test (navegación de iframes es lenta)
   
@@ -64,8 +67,10 @@ export default defineConfig({
     /* Timeout para navegación - aumentado por carga de iframes anidados */
     navigationTimeout: 60000, // 60 segundos para cargar página con iframes
     
-    /* Viewport GRANDE para screenshots detallados (Full HD) */
-    viewport: { width: 1920, height: 1080 },
+    /* Viewport consistente para capturas (configurado para 1280x720) */
+    viewport: { width: 1280, height: 720 },
+    /* Forzar deviceScaleFactor para consistencia Headed vs Headless */
+    deviceScaleFactor: 1,
     
     /* Ignorar errores HTTPS (común en ambientes de staging) */
     ignoreHTTPSErrors: true,
@@ -94,7 +99,7 @@ export default defineConfig({
           slowMo: parseInt(process.env.SLOW_MO || '0'),
           // Args de Chrome optimizados para iframes y ERP
           args: [
-              '--start-maximized',
+              '--window-size=1280,720',
               '--disable-blink-features=AutomationControlled', // Evitar detección
               '--disable-dev-shm-usage', // Mejor manejo de memoria
               '--no-sandbox', // Necesario para algunos ambientes corporativos
@@ -114,6 +119,7 @@ export default defineConfig({
         launchOptions: {
           slowMo: parseInt(process.env.SLOW_MO || '0'),
           args: [
+            '--window-size=1280,720',
             '--disable-blink-features=AutomationControlled',
             '--disable-dev-shm-usage',
             '--no-sandbox',
@@ -133,6 +139,7 @@ export default defineConfig({
         launchOptions: {
           slowMo: parseInt(process.env.SLOW_MO || '0'),
           args: [
+            '--window-size=1280,720',
             '--disable-blink-features=AutomationControlled',
             '--disable-dev-shm-usage',
             '--no-sandbox',

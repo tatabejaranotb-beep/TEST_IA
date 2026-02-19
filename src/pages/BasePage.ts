@@ -25,16 +25,37 @@ export class BasePage {
    * @param name - Nombre descriptivo para la captura
    * @param fullPage - Si debe capturar página completa (default: true)
    */
-  async screenshot(name: string, fullPage: boolean = true) {
+  async screenshot(name: string, fullPage: boolean = false) {
     const timestamp = Date.now();
     const screenshotPath = `screenshots/${name}-${timestamp}.png`;
     
     // Tomar la captura
     try {
+      // Hide browser extension fixed overlays (e.g. accessibility panels) without touching UI state
+      try {
+        await this.page.evaluate(() => {
+          const overlays = document.querySelectorAll<HTMLElement>(
+            'body > div[style*="position: fixed"], body > div[style*="position:fixed"], ' +
+            'body > iframe[style*="position: fixed"], body > iframe[style*="position:fixed"]'
+          );
+          overlays.forEach(el => { el.dataset._hiddenByQa = '1'; el.style.visibility = 'hidden'; });
+        });
+      } catch (e) {}
+
       const screenshot = await this.page.screenshot({ 
         path: screenshotPath,
-        fullPage 
+        fullPage: false   // always viewport-only to avoid wide/giant images
       });
+
+      // Restore any hidden overlays so they don't affect subsequent page interactions
+      try {
+        await this.page.evaluate(() => {
+          document.querySelectorAll<HTMLElement>('[data-_hidden-by-qa]').forEach(el => {
+            el.style.visibility = '';
+            delete el.dataset._hiddenByQa;
+          });
+        });
+      } catch (e) {}
 
       // Adjuntar al reporte de Playwright (para que aparezca en el HTML report)
       await test.info().attach(name, {

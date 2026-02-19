@@ -395,7 +395,7 @@ test.describe('Webflowers - New PO + Landed Cost (Refactored)', () => {
         await page.waitForTimeout(2000);
         console.log('✅ PO guardado después de Landed Cost (persistido)');
       } catch (saveErr) {
-        console.warn('⚠️ No se pudo confirmar Save después de Landed Cost:', saveErr?.message || saveErr);
+        console.warn('⚠️ No se pudo confirmar Save después de Landed Cost:', (saveErr as any)?.message || saveErr);
       }
 
       console.log('✅ Landed Cost completado\n');

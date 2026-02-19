@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../src/helpers/test-extended';
 import { LoginPage } from '../src/pages/LoginPage';
 import { getCredentials } from '../src/helpers/auth';
 import { setupPerformanceMonitoring } from '../src/helpers/metrics';

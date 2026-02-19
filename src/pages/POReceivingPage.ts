@@ -334,23 +334,5 @@ export class POReceivingPage extends BasePage {
     }
   }
 
-  /**
-   * Hace clic con reintentos (heredado de BasePage pero adaptado para Locators)
-   * @param locator - Locator del elemento
-   * @param maxRetries - Número de reintentos (default: 2)
-   */
-  private async clickWithRetry(locator: Locator, maxRetries: number = 2) {
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
-      try {
-        await locator.click({ timeout: 10000 });
-        return; // Éxito
-      } catch (error: any) {
-        if (attempt === maxRetries) {
-          throw new Error(`❌ No se pudo hacer clic después de ${maxRetries + 1} intentos: ${error.message}`);
-        }
-        console.warn(`⚠️ Intento ${attempt + 1} de clic falló, reintentando...`);
-        await this.wait(1000);
-      }
-    }
-  }
+  // NOTE: clickWithRetry is inherited from BasePage; do not redefine to avoid visibility conflicts
 }
