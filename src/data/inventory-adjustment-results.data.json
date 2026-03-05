@@ -1,9 +1,18 @@
 {
+<<<<<<< Updated upstream
   "trxQty": "20545",
   "avgCost": "12.032644",
   "costingGroup": "ROSE",
   "location": "10 - Kendal South",
   "poNumber": "314828",
   "capturedAt": "2026-02-18T20:56:09.699Z",
+=======
+  "trxQty": "17545",
+  "avgCost": "11.918203",
+  "costingGroup": "ROSE",
+  "location": "10 - Kendal South",
+  "poNumber": "314800",
+  "capturedAt": "2026-02-17T22:35:25.092Z",
+>>>>>>> Stashed changes
   "environment": "alpha"
 }
